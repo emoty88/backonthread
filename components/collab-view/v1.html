@@ -1,0 +1,165 @@
+<div id="collab-work">
+<style>
+#collab-work{--ink:#162e48;--sub:#51677c;--paper:#fff;--edge:#d6e2ea;--wash:#f0f6fa;--focus:#2458b6;color:var(--ink);background:var(--paper);font:15px/1.5 "Avenir Next",system-ui,sans-serif;overflow-wrap:anywhere;min-height:100%;container-type:inline-size}
+#collab-work *{box-sizing:border-box}
+#collab-work header{background:#162e48;color:#fff}
+#collab-work .bar,#collab-work main{width:min(100%,1070px);margin:auto;padding:16px clamp(12px,4%,42px)}
+#collab-work .bar,#collab-work .strip{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px}
+#collab-work .bar b{font-size:21px;letter-spacing:-.6px}
+#collab-work .bar span{margin-left:auto;font-size:13px;color:#b4ebde}
+#collab-work button,#collab-work select,#collab-work summary{cursor:pointer;color:inherit;font:inherit}
+#collab-work button,#collab-work select{background:var(--paper);color:var(--ink);border:1px solid var(--edge);border-radius:6px;padding:6px 10px;max-width:100%;text-align:left}
+#collab-work :focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+#collab-work h2{margin:4px 0 12px;font-size:23px;letter-spacing:-.5px}
+#collab-work .strip{gap:7px;margin-bottom:16px}
+#collab-work .strip button{border-left:4px solid var(--tone)}
+#collab-work small{font-size:13px;color:var(--sub)}
+#collab-work .flow{position:relative;isolation:isolate}
+#collab-work .links{position:absolute;top:0;left:0;pointer-events:none;z-index:2}
+#collab-work details{border-top:1px solid var(--edge);padding-left:var(--gutter)}
+#collab-work details[open],#collab-work details:hover{background:var(--wash)}
+#collab-work summary{list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 14px;padding:13px 8px 13px 0}
+#collab-work summary::-webkit-details-marker{display:none}
+#collab-work .title{font-weight:600}
+#collab-work summary small{grid-column:1/-1}
+#collab-work code{font:12px/1.5 Menlo,monospace;color:var(--sub)}
+#collab-work dl{margin:0;padding:2px 16px 20px 0;max-width:740px}
+#collab-work dt{font-weight:600;margin-top:9px}
+#collab-work dd{margin:0;white-space:pre-wrap}
+#collab-work footer{margin:16px 0;color:var(--sub)}
+#collab-work .queue{margin:8px 0 18px}
+@container(max-width:530px){#collab-work summary{grid-template-columns:1fr}#collab-work .bar span{margin-left:0}#collab-work summary code{order:3}}
+@media(prefers-color-scheme:dark){#collab-work{--ink:#e0ecf5;--sub:#abc3d6;--paper:#132231;--wash:#1c3144;--edge:#384f63;--focus:#85c2ff}}
+</style>
+<header><div class="bar"><b>Collab</b><select aria-label="Project"></select><span>Read-only history</span></div></header>
+<main><h2>Branch history</h2><div class="strip"></div><div class="queue"></div>
+<div role="status" aria-live="polite"></div><div class="flow"></div><footer></footer></main>
+<script>
+(()=>{
+const data=@@GRAPH@@
+const root=document.getElementById('collab-work'),q=s=>root.querySelector(s)
+const selector=q('select'), flow=q('.flow'), foot=q('footer'), info=q('[role=status]')
+const palette=matchMedia('(prefers-color-scheme:dark)').matches?
+['#80baff','#60ddbe','#c8a4ff','#ffbd79','#ff8fa4']:['#2458b6','#087864','#8154ba','#ac5e1b','#c4406c']
+function el(host,tag,text,cls){
+ const node=document.createElement(tag)
+ if(text!=null)node.textContent=text
+ if(cls)node.className=cls
+ host.append(node)
+ return node
+}
+function svg(host,tag,attrs){
+ const node=document.createElementNS('http://www.w3.org/2000/svg',tag)
+ for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v)
+ host.append(node)
+ return node
+}
+function describe(value){
+ if(value && typeof value==='object')return Object.entries(value).map(([k,v])=>k+' · '+describe(v)).join('\n')
+ return String(value??'')
+}
+let draw=()=>{}
+function display(project){
+ for(const target of [q('.strip'),q('.queue'),flow,foot,info])target.replaceChildren()
+ if(!project){info.textContent='No registered projects.';return}
+ const {branches,commits,queues,tags,before}=project
+ const lookup=new Map(branches.map((b,i)=>[b.id,{...b,index:i}]))
+ const lane=id=>lookup.get(id).index
+ const color=id=>palette[lane(id)%palette.length]
+ const rows=new Map()
+ function focus(id){
+   const row=rows.get(id)
+   if(!row){info.textContent='Earlier page · '+id;return}
+   info.textContent=''
+   row.open=true
+   row.querySelector('summary').focus()
+ }
+ for(const b of branches){
+   const btn=el(q('.strip'),'button',b.name+'  ')
+   btn.style.setProperty('--tone',color(b.id))
+   el(btn,'small',b.access==='mine'?'this chat':b.access==='other'?'held':b.access)
+   btn.addEventListener('click',()=>focus(b.tip))
+ }
+ for(const item of queues)el(q('.queue'),'div',item.name+' · '+item.state+' · '+item.done+' of '+item.total+' verified')
+ const links=svg(flow,'svg',{class:'links','aria-hidden':'true'})
+ for(const c of commits){
+   const b=lookup.get(c.branch)
+   const row=el(flow,'details'),s=el(row,'summary')
+   rows.set(c.id,row)
+   const tips=branches.filter(t=>t.tip===c.id).map(t=>t.name)
+   const marks=tags.filter(t=>t.target===c.id).map(t=>t.name)
+   const forks=branches.filter(t=>t.fork===c.id).map(t=>'Forked '+t.name)
+   el(s,'span',c.message,'title')
+   el(s,'code',c.id.slice(0,9))
+   el(s,'small',[b.name,c.kind,...tips.map(t=>t+' tip'),...marks,...forks].join(' · '))
+   const dl=el(row,'dl')
+   function field(key,value){
+     if(value==null || !describe(value))return
+     el(dl,'dt',key);el(dl,'dd',describe(value))
+   }
+   field('Recorded',[c.author,c.agent,new Date(c.created).toLocaleString()].join(' · '))
+   field('Commit',c.id)
+   for(const [name,id] of [['First parent',c.p1],['Second parent',c.p2],['Source',c.source!==c.p2?c.source:null]]){
+     if(!id)continue
+     el(dl,'dt',name)
+     const dd=el(dl,'dd')
+     if(commits.some(x=>x.id===id))el(dd,'button',id.slice(0,12)).onclick=()=>focus(id)
+     else dd.textContent=id+' · earlier page'
+   }
+   for(const [k,v] of Object.entries(c.snapshot))field(k.charAt(0).toUpperCase()+k.slice(1),v)
+   row.ontoggle=()=>requestAnimationFrame(draw)
+ }
+ if(!commits.length)info.textContent='No commits on this page.'
+ draw=()=>{
+   const gap=Math.min(26,Math.max(4,(flow.clientWidth*.36-26)/Math.max(1,branches.length-1)))
+   const gutter=Math.min(flow.clientWidth*.4,36+gap*(branches.length-1))
+   flow.style.setProperty('--gutter',gutter+'px')
+   links.replaceChildren()
+   links.setAttribute('width',gutter);links.setAttribute('height',flow.offsetHeight)
+   const pt=new Map()
+   for(const c of commits){
+     const s=rows.get(c.id).querySelector('summary')
+     pt.set(c.id,{x:14+(branches.length===1?0:(gutter-32)*lane(c.branch)/(branches.length-1)),y:s.offsetTop+s.offsetHeight/2,b:c.branch})
+   }
+   for(const c of commits){
+     const {x,y}=pt.get(c.id)
+     for(const id of [c.p1,c.p2,c.kind==='cherry-pick'?c.source:null]){
+       if(!id)continue
+       const dest=pt.get(id)||{x,y:flow.offsetHeight,b:c.branch}
+       const turn=Math.min(38,Math.abs(dest.y-y)*.48)*Math.sign(dest.y-y)
+       // Draw a fork along the child's lane until it reaches the actual base.
+       const bend=id===c.p1 ? dest.y-turn : y+turn
+       const d='M '+x+' '+y+' V '+(bend-turn)+' C '+x+' '+bend+' '+dest.x+' '+bend+' '+dest.x+' '+(bend+turn)+' V '+dest.y
+       svg(links,'path',{d,'data-parent':id,fill:'none',stroke:color(id===c.p2?dest.b:c.branch),'stroke-width':2,
+         'stroke-dasharray':id===c.source&&c.kind==='cherry-pick'?'3 4':'none'})
+     }
+   }
+   for(const [id,{x,y,b}] of pt){
+     svg(links,'circle',{cx:x,cy:y,r:6,fill:color(b),stroke:'var(--paper)','stroke-width':2})
+     if(branches.some(r=>r.tip===id))svg(links,'circle',{cx:x,cy:y,r:9,fill:'none',stroke:color(b),'stroke-width':2})
+   }
+ }
+ draw()
+ if(before){
+   if(data.server){
+     const older=el(foot,'button','Load older commits')
+     older.onclick=async()=>{
+       older.disabled=true
+       try{
+         const response=await fetch('/older?project='+encodeURIComponent(project.project)+'&before='+before)
+         if(!response.ok)throw Error()
+         const more=await response.json()
+         project.commits.push(...more.commits);project.before=more.before
+         if(data.projects[selector.selectedIndex]===project)display(project)
+       }catch{older.disabled=false;info.textContent='Could not load history.'}
+     }
+   }else foot.textContent='Earlier history · graph --before '+before
+ }else foot.textContent=commits.length+' commits'
+}
+for(const p of data.projects)el(selector,'option',p.project)
+selector.onchange=()=>display(data.projects[selector.selectedIndex])
+new ResizeObserver(()=>draw()).observe(flow)
+display(data.projects[0])
+})()
+</script>
+</div>

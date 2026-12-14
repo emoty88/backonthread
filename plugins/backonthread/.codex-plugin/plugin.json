@@ -1,0 +1,21 @@
+{
+  "name": "backonthread",
+  "version": "1.0.0",
+  "description": "Track projects, explore nine local views and resume nested tasks across agent conversations.",
+  "license": "MIT",
+  "homepage": "https://github.com/emoty88/backonthread",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "BackOnThread",
+    "shortDescription": "Track projects, explore nine local views and resume nested tasks across agent conversations.",
+    "category": "Productivity",
+    "defaultPrompt": [
+      "Set up BackOnThread for this project",
+      "Show my project roadmap",
+      "Resume my BackOnThread stack"
+    ]
+  },
+  "author": {
+    "name": "BackOnThread contributors"
+  }
+}

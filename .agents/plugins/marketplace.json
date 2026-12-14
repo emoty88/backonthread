@@ -1,0 +1,17 @@
+{
+  "name": "backonthread-plugins",
+  "plugins": [
+    {
+      "name": "backonthread",
+      "source": {
+        "source": "local",
+        "path": "./plugins/backonthread"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "sign_in": {
+    "goal": "Deliver sign-in, dashboard and reporting",
+    "done": "All three steps verified",
+    "next": "Build dashboard",
+    "decisions": {"expiry": "open"},
+    "steps": {"signin": "investigating"}
+  },
+  "dashboard": {"step": "dashboard", "next": "Check expired dashboard session"},
+  "sessions": {"decisions": {"expiry": "30 minutes"}, "steps": {"signin": "verified"}, "evidence": {"expiry": "Boundary test passed"}, "next": "Collect feedback"},
+  "reporting": {"step": "reports", "next": "Verify reporting"},
+  "revision": {"decisions": {"expiry": "20 minutes"}, "evidence": {"expiry": "Updated boundary test passed"}},
+  "expected": {"M": ["B","C"], "N": ["D","E"]},
+  "views": ["STACK","STACK ALL","TREE","ROADMAP","HISTORY","ARTIFACTS","COMPONENTS","STATUS","HELP"]
+}

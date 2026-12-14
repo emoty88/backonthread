@@ -1,0 +1,58 @@
+<div id="project-map" class="viz-dotted-background">
+<style>
+#project-map{padding:12px 4px;--paper:light-dark(#fff,#19221f);--line:light-dark(#dce5e1,#394b44);--ink:light-dark(#192d27,#e4eee9);--secondary:light-dark(#54695f,#adc0b7);--active:light-dark(#006849,#83e4b9);--wash:light-dark(#e5f5ed,#233f35);container-type:inline-size}
+#project-map article{font:14px/1.45 system-ui;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+#project-map header,#project-map footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px}
+#project-map header{border-bottom:1px solid var(--line)}
+#project-map footer{border-top:1px solid var(--line);color:var(--secondary);font-size:12px}
+#project-map button,#project-map summary{border:0;background:none;color:inherit;cursor:pointer;font:inherit;text-align:left;padding:6px}
+#project-map header button{margin-left:auto;color:var(--active)}
+#project-map main{display:grid;grid-template-columns:52% 48%}
+#project-map nav{padding:12px;border-right:1px solid var(--line)}
+#project-map nav nav{margin-left:12px;padding:0 0 0 10px;border-left:1px solid var(--line);border-right:0}
+#project-map nav button{display:block;width:100%;border-radius:7px;overflow-wrap:anywhere}
+#project-map button:hover,#project-map summary:hover{color:var(--active)}
+#project-map button[aria-pressed=true]{background:var(--wash);color:var(--active);font-weight:600}
+#project-map small,#project-map summary{font-size:12px;color:var(--secondary)}
+#project-map aside{padding:20px;overflow-wrap:anywhere}
+#project-map h2{font:600 20px system-ui;margin:5px 0}
+#project-map p{margin:10px 0 20px}
+#project-map section{padding:9px 0;border-bottom:1px solid var(--line)}
+#project-map code{font:12px ui-monospace,monospace;color:var(--active)}
+@container(max-width:540px){#project-map main{display:block}#project-map aside{border-top:1px solid var(--line)}}
+@media(pointer:coarse){#project-map button,#project-map summary{min-height:44px}}
+</style>
+<article aria-label="Project hierarchy">
+<header><i data-lucide="network" aria-hidden="true"></i><b>TREE</b><small>@@COUNT@@</small><button>Collapse all</button></header>
+<main>
+<nav aria-label="Projects">
+@@TREE@@</nav>
+<aside aria-live="polite"><small></small><h2></h2><code></code><p></p><b></b><div></div></aside>
+</main>
+<footer><i data-lucide="eye" aria-hidden="true"></i>Read-only preview · @@FOCUS@@</footer>
+</article>
+</div>
+<script>
+(()=>{
+const {data,home}=@@DATA@@
+const r=document.getElementById('project-map'),q=s=>r.querySelector(s),all=s=>Array.from(r.querySelectorAll(s)),groups=all('details'),buttons=all('[data-p]')
+let selected
+function label(){q('header button').hidden=!groups.length;q('header button').textContent=groups.every(g=>g.open)?'Collapse all':'Expand all'}
+function show(k){
+selected=Object.hasOwn(data,k)?k:home
+const d=data[selected]
+buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.p===selected)))
+q('aside small').textContent=d.parent?'Parent · '+(data[d.parent]?.name||d.parent):'Root project'
+q('h2').textContent=d.name
+q('code').textContent=selected
+q('p').textContent=d.goal
+q('aside b').textContent=d.stacks.length===1?'1 stack':d.stacks.length+' stacks'
+q('aside div').replaceChildren(...d.stacks.map(([name,access])=>{const row=document.createElement('section'),status=document.createElement('small');status.textContent=access;row.append(name,document.createElement('br'),status);return row}))
+label()
+}
+buttons.forEach(b=>b.onclick=()=>{show(b.dataset.p)})
+q('header button').onclick=()=>{const open=!groups.every(g=>g.open);groups.forEach(g=>g.open=open);label()}
+all('summary').forEach(s=>s.onclick=()=>setTimeout(()=>{label()},0))
+show(home)
+})()
+</script>

@@ -1,0 +1,14 @@
+{
+  "name": "backonthread-plugins",
+  "owner": {
+    "name": "BackOnThread contributors"
+  },
+  "plugins": [
+    {
+      "name": "backonthread",
+      "source": "./plugins/backonthread",
+      "description": "Track projects, explore nine local views and resume nested tasks across agent conversations."
+    }
+  ],
+  "description": "BackOnThread project tracking for AI agents."
+}

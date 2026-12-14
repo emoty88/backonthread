@@ -1,0 +1,38 @@
+<div class="viz-dotted-background" id="status-demo">
+<style>
+#status-demo{--ink:light-dark(#192d27,#edf6f0);--sub:light-dark(#53675e,#b5c4bd);--edge:light-dark(#dce5e1,#394b44);--paper:light-dark(#fff,#19221f);--green:light-dark(#00684b,#83e4b9);--wash:light-dark(#e6f6ef,#233f35);padding:16px 5px}
+#status-demo article{overflow-wrap:anywhere;max-width:640px;margin:auto;background:var(--paper);color:var(--ink);font:14px/1.5 system-ui;border:1px solid var(--edge);border-radius:16px;overflow:hidden}
+#status-demo header,#status-demo .row,#status-demo summary{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#status-demo header{padding:14px 18px;border-bottom:1px solid var(--edge)}
+#status-demo small{color:var(--sub);font-size:13px}
+#status-demo header small,#status-demo .row small{margin-left:auto}
+#status-demo main{padding:17px 18px}
+#status-demo h2{font:600 19px system-ui;margin:0}
+#status-demo p{margin:6px 0 0}
+#status-demo .track{display:flex;gap:4px;margin:14px 0 16px}
+#status-demo .track span{height:6px;border-radius:4px;flex:1;background:var(--green)}
+#status-demo .track span.pending{background:var(--edge)}
+#status-demo aside{background:var(--wash);padding:12px 14px;border-radius:10px}
+#status-demo aside b{color:var(--green)}
+#status-demo details{margin-top:13px}
+#status-demo summary{cursor:pointer;list-style:none;padding:5px 0}
+#status-demo summary::-webkit-details-marker{display:none}
+#status-demo summary:after{content:'+';margin-left:auto}
+#status-demo details[open] summary:after{content:'−'}
+#status-demo code{color:var(--green);font:500 13px ui-monospace,monospace}
+#status-demo summary:hover code{text-decoration:underline}
+@media(pointer:coarse){#status-demo summary{min-height:44px}}
+</style>
+<article aria-label="Current stack status">
+<header><i data-lucide="activity" aria-hidden="true"></i><b>STATUS</b><code>@@KEY@@</code><small>Revision @@REV@@</small></header>
+<main>
+<div class="row"><h2>@@TITLE@@</h2><small>@@COUNT@@</small></div>
+<p>@@GOAL@@</p>
+<div class="track" aria-hidden="true">@@SEGMENTS@@</div>
+<aside><b>Next action</b><p>@@NEXT@@</p></aside>
+<details><summary><small>Last checkpoint</small><code>@@NAME@@</code></summary>
+<p>@@SUMMARY@@</p>
+</details>
+</main>
+</article>
+</div>

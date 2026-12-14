@@ -1,0 +1,80 @@
+<div id="hist-demo" class="viz-dotted-background">
+<style>
+#hist-demo{--ink:light-dark(#192d27,#edf6f0);--sub:light-dark(#54695f,#b2c1bb);--line:light-dark(#dce5e1,#394b44);--paper:light-dark(#fff,#19221f);--green:light-dark(#00684b,#83e4b9);--wash:light-dark(#e6f6ef,#233f35);padding:16px 5px;container-type:inline-size}
+#hist-demo article{font:14px/1.5 system-ui;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:17px;max-width:680px;margin:auto;overflow:hidden}
+#hist-demo header,#hist-demo footer,#hist-demo .line{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#hist-demo header,#hist-demo footer{padding:14px 18px;justify-content:space-between}
+#hist-demo header{border-bottom:1px solid var(--line)}
+#hist-demo select{max-width:100%;padding:7px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:inherit;font:inherit}
+#hist-demo button{font:500 13px system-ui;color:inherit;cursor:pointer;border:none;background:transparent;padding:8px;border-radius:8px;text-align:left}
+#hist-demo button[aria-pressed=true]{background:var(--wash);color:var(--green)}
+#hist-demo small,#hist-demo footer,#hist-demo time{font-size:12px;color:var(--sub)}
+#hist-demo main{padding:16px 18px}
+#hist-demo .line{justify-content:space-between}
+#hist-demo section{margin:12px 0 0 9px}
+#hist-demo details{border-left:1px solid var(--line);padding:0 0 10px 19px}
+#hist-demo details:last-child{border-color:transparent;padding-bottom:0}
+#hist-demo summary{position:relative;cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 0}
+#hist-demo summary::-webkit-details-marker{display:none}
+#hist-demo summary:before{content:'';position:absolute;left:-24px;top:14px;width:9px;height:9px;border-radius:50%;background:var(--sub);box-shadow:0 0 0 4px var(--paper)}
+#hist-demo details[open] summary:before{background:var(--green);box-shadow:0 0 0 4px var(--wash)}
+#hist-demo summary:after{content:'+';color:var(--sub)}
+#hist-demo details[open] summary:after{content:'−'}
+#hist-demo code{font:500 13px ui-monospace,monospace;overflow-wrap:anywhere;flex:1}
+#hist-demo time{font-variant-numeric:tabular-nums}
+#hist-demo details[open] code{color:var(--green)}
+#hist-demo p{margin:2px 0 8px;overflow-wrap:anywhere}
+#hist-demo aside{background:var(--wash);padding:10px 13px;border-radius:9px;overflow-wrap:anywhere}
+#hist-demo aside b{display:block;color:var(--green);font-size:12px;margin-bottom:3px}
+#hist-demo footer{border-top:1px solid var(--line)}
+@container(max-width:490px){#hist-demo code{flex-basis:100%;order:3}}
+@media(pointer:coarse){#hist-demo button,#hist-demo summary{min-height:44px}}
+</style>
+<article aria-label="Checkpoint timeline">
+<header><div class="line"><i data-lucide="history" aria-hidden="true"></i><b>HISTORY</b></div><select aria-label="Preview stack"></select></header>
+<main aria-live="polite"><div class="line"><small></small><button id="sort" aria-label="Reverse checkpoint order"></button></div><section></section></main>
+<footer>Read-only · UTC<span></span></footer>
+</article>
+</div>
+<script>
+(()=>{
+const {data,home}=@@DATA@@
+const root=document.getElementById('hist-demo'),q=s=>root.querySelector(s),pick=q('select')
+if(!data[home])pick.append(new Option('Choose a stack',home))
+for(const k of Object.keys(data))pick.append(new Option(k,k))
+q('footer span').textContent=data[home]?'Initial preview · '+home:home
+const fmt=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'UTC'})
+let key=home,reverse=true,opened=[]
+function draw(){
+pick.value=key
+q('section').replaceChildren()
+q('#sort').hidden=!data[key]?.length
+if(!data[key]?.length){
+ q('main small').textContent=data[key]?'Stack unavailable':'Select a stack to preview its history.'
+ return
+}
+const list=data[key].slice()
+if(reverse)list.reverse()
+const count=(n,label)=>n+' '+label+(n===1?'':'s')
+q('main small').textContent=count(list.length,'checkpoint')+' · '+count(list.filter(c=>c.event==='return').length,'return')
+q('#sort').textContent=reverse?'Newest first ↓':'Oldest first ↑'
+q('section').replaceChildren()
+for(const c of list){
+const add=(parent,tag,text)=>{const el=document.createElement(tag);if(text)el.textContent=text;parent.append(el);return el}
+const d=add(q('section'),'details'),s=add(d,'summary')
+add(s,'small','r'+c.revision)
+add(s,'code',c.name||(c.revision===1?'Stack created':'Checkpoint '+c.revision))
+add(s,'small',({new:'Start',start:'Start',checkpoint:'Saved',call:'↳ Enter',return:'↰ Return',park:'Parked',move:'Move',close_parked:'Closed'})[c.event]||c.event)
+if(c.created_at && Number.isFinite(Date.parse(c.created_at)))add(s,'time',fmt.format(new Date(c.created_at)))
+add(d,'p',c.summary)
+if(c.next_action){const a=add(d,'aside');add(a,'b',c.event==='return'?'Parent return point':'Next action at this checkpoint');a.append(c.next_action)}
+d.open=opened.includes(c.revision)
+s.onclick=()=>{opened=opened.filter(x=>x!==c.revision);if(!d.open)opened.push(c.revision)}
+}
+}
+pick.onchange=()=>{key=pick.value;opened=[data[key]?.at(-1)?.revision].filter(Boolean);draw()}
+q('#sort').onclick=()=>{reverse=!reverse;draw()}
+opened=[data[key]?.at(-1)?.revision].filter(Boolean)
+draw()
+})()
+</script>

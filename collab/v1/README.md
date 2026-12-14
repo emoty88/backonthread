@@ -1,0 +1,78 @@
+# BackOnThread work history
+
+Run `./bin/collab v1 --database PATH --project KEY` followed by a command. Use a private local database outside the checkout. Supply the same path on every call. The first `init` creates the database and a main branch. Use a different stable identity per conversation. This CLI works independently of the [agent plugin](../../INSTALL.md).
+
+## Try the two-chat workflow
+
+This disposable example runs in a subshell from the repository root. It assigns two synthetic identities only within that subshell. It does not alter client settings. Keep the printed directory private. Normal client commands use their native session environment.
+
+```sh
+(
+set -eu
+unset CODEX_THREAD_ID CLAUDE_SESSION_ID CLAUDE_CODE_SESSION_ID
+demo=$(mktemp -d)
+printf '%s\n' "$demo"
+work() {
+  local who="$1"
+  shift
+  COLLAB_CHAT_ID="$who" ./bin/collab v1 --database "$demo/work.db" --project PORTAL "$@"
+}
+field() { python3 -c 'import json,sys; print(json.load(sys.stdin)[sys.argv[1]])' "$1"; }
+guard() { work "$1" status | field guard; }
+
+work A init --root "$demo" --data '{"goal":"Build the portal","done":"Access verified","next":"Build the dashboard"}'
+work A switch main
+work A branch sessions --expected "$(guard A)"
+work B switch sessions
+work A commit -m "Dashboard ready" --data '{"step":"dashboard","next":"Test reporting"}' --expected "$(guard A)"
+work B commit -m "Expiry verified" --data '{"decisions":{"expiry":"30 minutes"},"evidence":{"expiry":"Boundary test passed"}}' --expected "$(guard B)"
+work A merge sessions > "$demo/review.json"
+cat "$demo/review.json"
+review=$(field review < "$demo/review.json")
+work A merge sessions --apply "$review" --expected "$(guard A)"
+work A status
+work A graph --html > "$demo/graph.html"
+work A verify
+)
+```
+
+The example applies a known synthetic result. For real decisions, inspect the preview and its warnings before applying. Use the guard from the same status that informed your edits. Never automatically refresh it to force through a stale write. Pass `--operation <unique-id>` on mutations when a retry might be needed. Inspect `receipt <unique-id>` first after a timeout. Already processed requests return the original receipt.
+
+## Command reference
+
+Global options precede the subcommand. Set `--project KEY` explicitly when working outside a registered root or creating a project. The deepest registered root wins otherwise. `./bin/collab v1 --help` lists the surface. Use `--help` on a verb for exact options.
+
+| Task | Commands |
+|---|---|
+| Inspect | `projects --tree`, `branch --all`, `status`, `inspect NAME`, `show REF`, `log [REF]`, `diff LEFT [RIGHT]` |
+| Navigate | `switch NAME`, `branch NAME [--from REF]`, `branch NAME --orphan --data JSON`, `switch -c NAME`, `switch -` |
+| Save | `commit -m MESSAGE --data JSON`, `tag NAME [REF]`, `archive NAME` |
+| Review | `merge NAME`, `merge --back`, `restore REF`, `revert REF`, `cherry-pick REF --fields decisions.expiry` |
+| Coordinate | `handoff NAME --expected GUARD_FROM_INSPECT` from an unassigned chat, `release` from the holder |
+| Visualize | `graph [--all] [--limit 50] [--before SEQ] [--html or --fragment]`, `roadmap`, `artifacts`, `components` |
+| Inspect recovery | `legacy`, `boot`, `verify`, `export`, `receipt ID` |
+
+Use `--expected GUARD` on active-branch writes. The first switch into available work needs no guard. `switch -c` reserves the parent, while `branch` creates an available branch and leaves the caller in place. A nested `switch -` releases the child and returns one level. A nested release saves the return chain. Reclaim the child to resume. A transfer moves the entire reserved chain and invalidates the previous writer.
+
+**Snapshots.** Use strings for `goal`, `done`, `next`, `step`, `blocker`, `result`, `queue` and `return_to`. Use maps with stable item IDs for `decisions`, `steps`, `constraints`, `evidence`, `artifacts` and `outcomes`. Each supplied item replaces that item's value. JSON null removes it. Record artifacts as objects with a target, actual location and version when known. `status` checks the current existence of `actual_uri`. `show` returns the historical snapshot. `--data -` reads JSON from stdin. Never store credentials or transcripts.
+
+**Review.** A reference is a branch, a tag or a unique commit prefix of at least six hex digits. Preview without `--apply`. If needed, pass `--resolve '{"decisions.expiry":"20 minutes"}'` and preview again. Preserve all proposal options including the message, selected fields, resolutions and next action when supplying `--apply REVIEW --expected GUARD`. Inspect the current status after writing. Full acceptance keeps two parents. Picking a subset records the source separately. Restore changes the recorded work context only. It cannot restore an external output. The CLI never invokes Git.
+
+## Queues
+
+Use `queue add migration --procedure registration-v1 --items '[{"name":"root","criteria":"Hooks verified"},{"name":"child","after":["root"],"criteria":"Child resolves"}]'` with the active guard. List prerequisites before their dependents. Append while the queue is a draft. Start freezes its contents.
+
+1. `queue start migration --mode manual` starts a supervised run. `sequential` claims the next eligible item on successful completion. `parallel --capacity 2` allows two workers on direct child branches. Each worker must already have a session.
+2. `queue next migration` returns an attempt ID, item ID and completion criteria. Perform the work in the client within its authorized scope. To attach a subqueue use `queue add ... --caller ITEM_ID`. Resolve it before finishing the caller.
+3. `queue finish migration --attempt ID --evidence TEXT` records the verified result. `skip` and `fail` take a reason via the same evidence option. Failure pauses new claims. Existing attempts remain visible.
+4. `queue list migration` shows the durable attempts. `queue pause migration` and `queue resume migration` control new claims. Verify prior effects before resuming an interrupted attempt. `queue retry migration --item NAME --reason TEXT` requeues a failed or skipped item after verification. Already completed items stay complete.
+
+All queue writes require the owning branch guard. No background job runs external work, launches agents or merges worker results automatically.
+
+## Local views and data safety
+
+Run `python3 dashboard/v1.py --database PATH` for the loopback dashboard on a free port. Refresh to see new writes. The project selector, branch buttons, commit details and older history are read-only. The HTML export is a static page. Use the next cursor to regenerate earlier pages. Treat exports, previews and backups as private even when bindings are omitted.
+
+- `--database NEW rehearse --source LEGACY_BACKUP` reads an explicit verified backup. This refers to older Collab SQLite databases only. The first registered key in each root becomes the project key and its stack maps to main. Validate that mapping before any promotion. Other stacks keep independent roots. `legacy` retains original records including parked work. Historical notes have unknown fields and separate recovery snapshots for the current paths.
+- `--database CANDIDATE backup --to NEW` and `--database BACKUP restore-db --to NEW` refuse existing destinations. `restore REF` is a separate operation on work history.
+- `--database CANDIDATE --project KEY export` emits project data without chat ownership or receipts. Local paths and project content remain private.
