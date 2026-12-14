@@ -12,7 +12,13 @@
 - [x] Compact startup and explicit project hook configuration.
 - [x] Optional shared SQLite storage with a reversible JSON path.
 - [x] Opt-in local activity and file overlap warnings.
-- [ ] Install the plugin in fresh Codex and Claude Code profiles and verify HELP and read-only recovery.
+- [x] Install the plugin in fresh Codex and Claude Code profiles and verify HELP and read-only recovery.
+
+## Workspace agents · v1.1.0
+
+- [x] Add the project skill and optional startup and edit hooks for Google Antigravity and GitHub Copilot.
+- [x] Test session isolation and handoffs using synthetic client events.
+- [ ] Verify startup and recovery in live Antigravity and Copilot conversations.
 
 ## Work history CLI
 

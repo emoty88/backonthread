@@ -1,6 +1,8 @@
-# Working with Codex and Claude Code
+# Working with coding agents
 
-Use [INSTALL.md](../INSTALL.md) for first-time setup. Both clients use the same project format and the same BackOnThread skill. Each client requires its own installation. The personal plugin is registered as `backonthread@backonthread-plugins`.
+Use [INSTALL.md](../INSTALL.md) for first-time setup. Codex and Claude Code offer the personal plugin `backonthread@backonthread-plugins`. Google Antigravity and GitHub Copilot use the project skill. All four clients can work with the same local project and checkpoint format.
+
+For [Antigravity](https://antigravity.google/docs/hooks/) and [GitHub Copilot](https://docs.github.com/en/copilot/reference/hooks-reference), optional workspace hooks supply a per-chat session prefix. In [VS Code](https://code.visualstudio.com/docs/agent-customization/hooks), use the Copilot harness. Support covers local Unix workspaces. A cloud agent cannot recover state from your laptop.
 
 ## Optional startup, storage and monitoring
 

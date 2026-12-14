@@ -138,7 +138,8 @@ class Workflow(unittest.TestCase):
             self.cli("artifact", parts, "-r", "1", fail=True)
 
     def test_agent_setup(self):
-        for client, key in [("codex", "CODEX_THREAD_ID"), ("claude", "CLAUDE_SESSION_ID")]:
+        for client, key in [("codex", "CODEX_THREAD_ID"), ("claude", "CLAUDE_SESSION_ID"),
+                            ("copilot", "BACKONTHREAD_SESSION"), ("antigravity", "BACKONTHREAD_SESSION")]:
             text = subprocess.check_output([*COMMAND, "instructions", client],
                                            cwd=self.root.parent, text=True)
             self.assertIn(key, text)

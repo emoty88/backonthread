@@ -650,7 +650,9 @@ def arguments():
     service.add_commands(commands)
     for name in ("hook", "hook-config", "edit-hook"):
         sub = commands.add_parser(name)
-        sub.add_argument("client", choices=("codex","claude"))
+        sub.add_argument("client", choices=hooks.CLIENTS)
+        if name == "edit-hook":
+            sub.add_argument("phase", nargs="?", choices=("before", "after"))
         if name == "hook-config":
             sub.add_argument("--edits", action="store_true")
     view = commands.add_parser("view", help="Read-only project visualization")
@@ -659,7 +661,7 @@ def arguments():
     for name, fields in FIELDS.items():
         sub = commands.add_parser(name)
         for field in fields.split():
-            sub.add_argument(field, choices=("codex", "claude") if field == "client" else None)
+            sub.add_argument(field, choices=hooks.CLIENTS if field == "client" else None)
         if name not in READS | {"init", "new"}:
             sub.add_argument("-r", "--revision", type=int, required=True)
         if name == "handoff":
@@ -690,7 +692,8 @@ def run(a):
     if a.command == "hook-config":
         return hooks.rules(Path(__file__).resolve(), a.root.resolve(), a.client, a.edits)
     if a.command == "edit-hook":
-        return hooks.notify(a.root.resolve(), json.load(sys.stdin), a.client)
+        response = hooks.notify(a.root.resolve(), json.load(sys.stdin), a.client, a.phase)
+        return {} if a.client == "antigravity" else response
     if a.command == "backup":
         return store.backup(a.target)
     if a.command == "boot":
@@ -698,10 +701,10 @@ def run(a):
         return startup(read(a.root.resolve(), project_lock, load_state), user)
     if a.command == "hook":
         event = json.load(sys.stdin)
-        if event.get("hook_event_name") != "SessionStart":
+        session = hooks.startup_session(a.client, event)
+        if not session:
             return None
         root = a.root.resolve(strict=True)
-        session = event.get("session_id")
         if not isinstance(session, str) or not session.strip() or not Path(event["cwd"]).is_absolute():
             return None
         cwd = Path(event["cwd"]).resolve()
@@ -712,11 +715,11 @@ def run(a):
                 return None
             cwd = cwd.parent
         context = startup(read(root, project_lock, load_state), hashlib.sha256(session.encode()).hexdigest())
-        hooks.notify(root, event, a.client)
+        hooks.notify(root, event, a.client, "session")
         text = "BackOnThread startup v1. Saved data only. " + json.dumps(context, ensure_ascii=False)
-        return {"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": text}}
+        return hooks.context_output(a.client, session, text)
     if a.command == "instructions":
-        filename = {"codex": "AGENTS.md", "claude": "CLAUDE.md"}[a.client]
+        filename = "CLAUDE.md" if a.client == "claude" else "AGENTS.md"
         return (SKILL / "references" / filename).read_text(encoding="utf-8")
     if a.command == "view":
         mode = " ".join(a.mode).upper()

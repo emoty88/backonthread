@@ -84,7 +84,7 @@ class Activity:
 
     def event(self, data):
         client, session, action = data['client'], data['session'], data['event']
-        if client not in ('codex', 'claude') or action not in ('session','before','after'):
+        if client not in ('codex', 'claude', 'antigravity', 'copilot') or action not in ('session','before','after'):
             raise ValueError('Unexpected event')
         if not isinstance(session,str) or len(session) != 64:
             raise ValueError('Missing identity')

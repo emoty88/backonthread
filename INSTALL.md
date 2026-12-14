@@ -1,18 +1,18 @@
 # Install BackOnThread
 
-## Install the published v1.0.0 through your agent
+## Install the published v1.1.0 through your agent
 
-Open your project in Codex or Claude Code and paste this message.
+Open your project in Codex, Claude Code, Google Antigravity or GitHub Copilot and paste this message.
 
-> Install BackOnThread v1.0.0 from https://github.com/emoty88/backonthread. Read INSTALL.md at tag v1.0.0, guide me through setup, then show me STATUS and ROADMAP.
+> Install BackOnThread v1.1.0 from https://github.com/emoty88/backonthread. Read INSTALL.md at tag v1.1.0, guide me through setup, then show me STATUS and ROADMAP.
 
 Your agent handles installation. You choose the scope and approve the project files. No Python package or wheel is required.
 
-**For the agent** — Use the v1.0.0 Git tag for these steps. If the project already has BackOnThread or Tasktrail state, [reconnect it](docs/agents.md#reconnect-existing-projects) without reinitializing it.
+**For the agent** — Use the v1.1.0 Git tag for these steps. If the project already has BackOnThread or Tasktrail state, [reconnect it](docs/agents.md#reconnect-existing-projects) without reinitializing it.
 
 ## 1. Ask where BackOnThread should live
 
-Identify the active client. If unclear, ask whether the user wants Codex, Claude Code or both. Explain the two choices and wait for the user's selection unless already specified.
+Identify the active client. Ask which clients to set up if unclear. For Google Antigravity and GitHub Copilot use the project skill. Personal marketplace installation is available for Codex and Claude Code. Explain the two choices and wait for the user's selection unless already specified.
 
 - **Personal plugin** — recommended when the user works in many projects. The client registers the BackOnThread marketplace and installs the plugin for this user. Each project is onboarded separately.
 - **This project only** — copy the self-contained skill into this project's agent skills folder. No personal marketplace or global settings change. Explain that the skill files can become part of the project's Git history.
@@ -21,7 +21,7 @@ Ask which project folder to use, offering the current folder or a disposable pra
 
 ## 2. Inspect before installation
 
-Check Git, the selected client's plugin support and a Python 3.10+ interpreter with fcntl and sqlite3 on Linux or macOS. Use a local filesystem. Explain missing prerequisites and ask before installing other software. Standard mode needs no separate packages, database setup, account credentials or background process.
+Check Git, the selected client's skill or plugin support and a Python 3.10+ interpreter with fcntl and sqlite3 on Linux or macOS. Use a local filesystem. Explain missing prerequisites and ask before installing other software. Standard mode needs no separate packages, database setup, account credentials or background process.
 
 Read the plugin manifests, [skill](plugins/backonthread/skills/backonthread/SKILL.md) and [helper](plugins/backonthread/skills/backonthread/scripts/backonthread.py) from the same trusted revision. Check for an existing installation and marketplace by name and origin before making changes. Reuse a matching setup. Never overwrite a different marketplace, duplicate a skill, or silently update an existing installation. For an update, show the version difference and use the client's update flow after approval.
 
@@ -39,7 +39,7 @@ codex plugin list
 For a new installation run these in order, verifying that the catalog resolves to this repository before installing.
 
 ```sh
-codex plugin marketplace add https://github.com/emoty88/backonthread.git --ref v1.0.0
+codex plugin marketplace add https://github.com/emoty88/backonthread.git --ref v1.1.0
 codex plugin add backonthread@backonthread-plugins
 codex plugin list
 ```
@@ -54,35 +54,37 @@ claude plugin list
 For a new installation run these in order, verifying the origin as above.
 
 ```sh
-claude plugin marketplace add "https://github.com/emoty88/backonthread.git#v1.0.0" --scope user
+claude plugin marketplace add "https://github.com/emoty88/backonthread.git#v1.1.0" --scope user
 claude plugin install backonthread@backonthread-plugins --scope user
 claude plugin list
 ```
 
-### Project-only skill for either client
+### Project-only skill for all four clients
 
 Clone the release into a fresh temporary directory outside the target project. Replace DIR with the chosen temporary path.
 
 ```sh
-git clone --depth 1 --branch v1.0.0 https://github.com/emoty88/backonthread.git DIR
+git clone --depth 1 --branch v1.1.0 https://github.com/emoty88/backonthread.git DIR
 ```
 
 Copy the entire `plugins/backonthread/skills/backonthread/` folder from the reviewed checkout to the appropriate **missing** destination inside the selected project.
 
 | Client | Destination |
 |---|---|
-| Codex | `.agents/skills/backonthread/` |
+| Codex, Google Antigravity, GitHub Copilot CLI or VS Code Copilot | `.agents/skills/backonthread/` |
 | Claude Code | `.claude/skills/backonthread/` |
+
+When multiple clients share the same destination, install one copy and verify it in each client.
 
 Refuse symlinked or conflicting destinations. Keep the references, templates, script, runtime directory and credits together. Never copy the entire checkout, a .git directory or any project state. Verify the copied inventory against the source. If personal installation is unavailable, offer this option and wait for approval before switching scope.
 
 ## 4. Start using it now
 
-Confirm the personal plugin reports version 1.0.0 or the project skill matches the tagged source. If the version differs, explain the discrepancy before continuing. Locate the installed SKILL.md via the client installation result or the approved project path. Verify that the selected skill can render HELP without writing project data. If the client needs a reload, explain when it will discover the plugin. You can read the installed skill directly to continue setup in this conversation. Distinguish installation on disk from confirmed client discovery.
+Confirm the personal plugin reports version 1.1.0 or the project skill matches the tagged source. If the version differs, explain the discrepancy before continuing. Locate the installed SKILL.md via the client installation result or the approved project path. Verify that the selected skill can render HELP without writing project data. If the client needs a reload, explain when it will discover the plugin. You can read the installed skill directly to continue setup in this conversation. Distinguish installation on disk from confirmed client discovery.
 
 Follow [SKILL.md](plugins/backonthread/skills/backonthread/SKILL.md) and [interactive project setup](plugins/backonthread/skills/backonthread/references/setup.md). Ask the questions in chat, wait for the user's answers, and create only the approved files. End with a real STATUS and ROADMAP from the chosen project. Never replace this step with a list of commands for the user.
 
-Standard mode preserves existing JSON projects. Review the [runtime guide](plugins/backonthread/skills/backonthread/references/runtime.md) before offering optional startup hooks, SQLite migration or monitoring. Obtain approval for each change. Update both clients before migrating shared projects.
+Standard mode preserves existing JSON projects. Review the [runtime guide](plugins/backonthread/skills/backonthread/references/runtime.md) before offering optional startup hooks, SQLite migration or monitoring. Obtain approval for each change. Update all clients before migrating shared projects.
 
 If no local tools or project access are available, explain the missing capability and give the installation message for a client with project access. Do not report success without verification.
 

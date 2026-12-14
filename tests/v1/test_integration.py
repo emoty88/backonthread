@@ -67,9 +67,11 @@ class Integration(unittest.TestCase):
                 "CLAUDE_SESSION_ID",
                 "CLAUDE_CODE_SESSION_ID",
                 "COLLAB_CHAT_ID",
+                "COLLAB_SESSION",
             )
         }
-        env["CODEX_THREAD_ID" if platform == "codex" else "CLAUDE_CODE_SESSION_ID"] = session
+        env[{"codex": "CODEX_THREAD_ID", "claude": "CLAUDE_CODE_SESSION_ID"}.get(
+            platform, "COLLAB_SESSION")] = session
         result = subprocess.run(
             [
                 sys.executable,
@@ -155,6 +157,28 @@ class Integration(unittest.TestCase):
         self.assertIn("unassigned", self.hook("codex", "startup", "demo"))
         self.cli("commit", "--expected", child["guard"], "-m", "stale", fail=True)
         self.assertEqual(self.cli("verify")["owners"], 1)
+
+    def test_workspace_clients(self):
+        import re
+        self.cli("init", "--data", json.dumps(self.data))
+        def boot(client):
+            event = (dict(hookEventName="SessionStart", conversationId="native-chat-id")
+                     if client == "antigravity" else dict(source="resume", sessionId="native-chat-id"))
+            raw = subprocess.check_output(
+                [sys.executable, "-I", ROOT / "hooks/v1_start.py", client, self.db, "DEMO"],
+                input=json.dumps(dict(event, cwd=str(self.root))), text=True, cwd=self.root)
+            self.assertNotIn("native-chat-id", raw)
+            return re.search(r"COLLAB_SESSION=([a-z]+-[0-9a-f]{32})", raw)[1], raw
+        a, _ = boot("antigravity")
+        b, _ = boot("copilot")
+        self.assertNotEqual(a, b)
+        guard = self.cli("switch", "main", platform="antigravity", session=a)["guard"]
+        self.assertIn("Check recovery", boot("antigravity")[1])
+        self.assertIn("unassigned", boot("copilot")[1])
+        self.cli("handoff", "main", "--expected", guard, platform="copilot", session=b)
+        self.assertIn("Check recovery", boot("copilot")[1])
+        self.cli("commit", "-m", "stale", "--expected", guard,
+                 platform="antigravity", session=a, fail=True)
 
     def test_cli_review_and_receipt(self):
         self.cli("init", "--data", json.dumps(self.data))

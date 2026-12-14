@@ -1,6 +1,6 @@
 # Your first project
 
-Open your project in Codex or Claude Code and [ask the agent to install BackOnThread](README.md#install-through-your-agent). Use the practice option if you want to try it without touching an existing project.
+Open your project in Codex, Claude Code, Google Antigravity or GitHub Copilot and [ask the agent to install BackOnThread](README.md#install-the-plugin-through-your-agent). Use the practice option if you want to try it without touching an existing project.
 
 ## Agree on a plan
 

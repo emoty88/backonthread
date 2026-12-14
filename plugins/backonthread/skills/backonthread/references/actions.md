@@ -20,7 +20,7 @@ Run these through the bundled script as described in [SKILL.md](../SKILL.md). Up
 | Search component IDs and purposes | `find QUERY` |
 | Pin a verified component | `--stack KEY use ID -r REV` |
 | Generate a private standalone project summary | `dashboard` |
-| Read an optional project instruction block | `instructions codex` or `instructions claude` |
+| Read an optional project instruction block | `instructions CLIENT` with `codex`, `claude`, `antigravity` or `copilot` |
 
 For `boot`, `hook-config`, `storage`, `backup` and service controls see [the runtime guide](runtime.md).
 

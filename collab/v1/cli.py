@@ -7,7 +7,7 @@ import sqlite3
 import sys
 from pathlib import Path
 
-from ..identity import chat_id
+from ..identity import chat_id, session_client
 from .api import PROPOSALS, run
 from .rehearsal import audit, backup, export, rehearse
 from .store import require, transaction
@@ -183,6 +183,9 @@ def main(argv=None, *, default_database=None):
                     opts.get("name") or not any(k in opts for k in ("orphan", "start", "data")),
                     "Provide a new branch name",
                 )
+            client = session_client()
+            if client:
+                opts.setdefault("agent", client)
             result = run(path, chat_id(), op, project, **opts)
             if op == "graph" and (opts.get("html") or opts.get("fragment")):
                 from .views import render

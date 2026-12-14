@@ -135,14 +135,75 @@ with patch('socket.getfqdn', side_effect=AssertionError('DNS lookup')):
                                              input=json.dumps(edit),text=True)
             self.assertIn('overlap',output)
             self.assertNotIn('permissionDecision',output)
+            for client in ('antigravity', 'copilot'):
+                config = self.run_cli('hook-config', client, '--edits')
+                for when in ('Pre', 'Post'):
+                    if client == 'antigravity':
+                        cmd = config['backonthread'][when+'ToolUse'][0]['hooks'][0]['command']
+                        payload = dict(cwd=str(self.root), hookEventName=when+'ToolUse',
+                                       conversationId='native-chat-id', toolCall=dict(
+                                           name='edit_file', args=dict(Path='draft.txt', Target='secret text')))
+                    else:
+                        cmd = config['hooks'][when.lower()+'ToolUse'][0]['bash']
+                        payload = dict(cwd=str(self.root), sessionId='native-chat-id', toolName='edit',
+                                       toolArgs=json.dumps(dict(path='draft.txt', new_str='secret text')))
+                    reply = subprocess.check_output(['/bin/sh','-c',cmd], env=self.env,
+                                                    input=json.dumps(payload), text=True)
+                    self.assertNotIn('decision', reply.lower())
+                with closing(sqlite3.connect(self.db)) as conn:
+                    kinds = conn.execute('SELECT kind FROM monitor_events WHERE client=?', (client,))
+                    self.assertEqual({row[0] for row in kinds}, {'overlap', 'edit tool'})
             with urlopen(start['dashboard'], timeout=3) as page:
                 self.assertIn('draft.txt',page.read().decode())
             with closing(sqlite3.connect(self.db)) as conn:
                 events = str(conn.execute('SELECT * FROM monitor_events').fetchall())
                 self.assertNotIn('secret text',events)
                 self.assertNotIn('session-b',events)
+                self.assertNotIn('native-chat-id',events)
             self.assertFalse(self.run_cli('service','stop')['running'])
         finally:
             self.run_cli('service','disable')
         self.assertFalse(self.run_cli('service','status')['running'])
         self.assertEqual(self.run_cli('resume')['revision'],1)
+
+    def test_workspace_sessions(self):
+        import re
+        original = self.state.read_bytes()
+        def boot(client, **extra):
+            cfg = self.run_cli('hook-config', client, '--edits')
+            event = dict(cwd=str(self.root), lastUserInput='private prompt')
+            if client == 'copilot':
+                self.assertEqual(cfg['version'], 1)
+                cmd = cfg['hooks']['sessionStart'][0]['bash']
+                event.update(sessionId='native-chat-id', source='resume', timestamp=123)
+            else:
+                cmd = cfg['backonthread']['SessionStart'][0]['command']
+                event.update(conversationId='native-chat-id', hookEventName='SessionStart')
+            event.update(extra)
+            out = subprocess.check_output(['/bin/sh', '-c', cmd], env=self.env,
+                                          cwd=self.base, input=json.dumps(event), text=True)
+            self.assertNotIn('private prompt', out)
+            self.assertNotIn('native-chat-id', out)
+            if not out:
+                return None
+            data = json.loads(out)
+            text = (data['additionalContext'] if client == 'copilot' else
+                    data['injectSteps'][0]['systemMessage']['systemMessage'])
+            key = re.search(r'BACKONTHREAD_SESSION=([a-z]+-[0-9a-f]{32})', text)[1]
+            return key, json.loads(text.split('Saved data only. ')[1])
+        google, preview = boot('antigravity')
+        github, other = boot('copilot', source='startup')
+        self.assertNotEqual(google, github)
+        self.assertEqual(preview['access'], 'unassigned')
+        self.assertEqual(preview, other)
+        self.assertIsNone(boot('antigravity', cwd=str(self.base)))
+        self.assertIsNone(boot('copilot', sessionId=''))
+        self.assertEqual(self.state.read_bytes(), original)
+        self.run_cli('handoff', '--confirm', '-r', '1', session=google)
+        self.run_cli('checkpoint', 'Read notice', 'Verify route', '-r', '2', session=google)
+        self.assertEqual(boot('antigravity')[1]['checkpoint'], 'Read notice')
+        self.run_cli('handoff', '--confirm', '-r', '3', session=github)
+        self.run_cli('checkpoint', 'stale', 'stop', '-r', '4', session=google, fail=True)
+        self.assertEqual(boot('copilot')[1]['task']['next'], 'Verify route')
+        self.assertEqual(boot('copilot', source='new', sessionId='another')[1]['access'], 'unassigned')
+        self.assertNotIn(github, self.state.read_text())

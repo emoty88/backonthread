@@ -2,6 +2,12 @@
 
 Run `./bin/collab v1 --database PATH --project KEY` followed by a command. Use a private local database outside the checkout. Supply the same path on every call. The first `init` creates the database and a main branch. Use a different stable identity per conversation. This CLI works independently of the [agent plugin](../../INSTALL.md).
 
+## Workspace startup
+
+For standalone recovery, configure a local command hook with `python3 -I "/path/to/hooks/v1_start.py" CLIENT "/path/to/work.db" KEY`. Use the absolute paths of this checkout and your private database. Use the [Antigravity](https://antigravity.google/docs/hooks/) named group with a direct `SessionStart` command for `antigravity`, or the [Copilot](https://docs.github.com/en/copilot/reference/hooks-reference) version 1 `sessionStart` Bash entry for `copilot`. Review the command before enabling it. Keep the configuration out of version control.
+
+Use the supplied `COLLAB_SESSION` prefix for each CLI call in that chat. Without a hook, set a unique per-chat `COLLAB_CHAT_ID` and clear inherited client IDs. The plugin’s `BACKONTHREAD_SESSION` belongs to its separate project store.
+
 ## Try the two-chat workflow
 
 This disposable example runs in a subshell from the repository root. It assigns two synthetic identities only within that subshell. It does not alter client settings. Keep the printed directory private. Normal client commands use their native session environment.
@@ -9,7 +15,7 @@ This disposable example runs in a subshell from the repository root. It assigns 
 ```sh
 (
 set -eu
-unset CODEX_THREAD_ID CLAUDE_SESSION_ID CLAUDE_CODE_SESSION_ID
+unset COLLAB_SESSION CODEX_THREAD_ID CLAUDE_SESSION_ID CLAUDE_CODE_SESSION_ID
 demo=$(mktemp -d)
 printf '%s\n' "$demo"
 work() {

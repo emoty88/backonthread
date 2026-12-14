@@ -14,13 +14,24 @@ trail boot
 
 `boot` reads the current project. The controlling chat gets its task, parent return points, latest checkpoint and next action. Other chats see at most ten choices, with short goals for available work. Use `list` for more choices or `--stack KEY resume` to retrieve details. A preview never claims a stack. Confirm transfers explicitly.
 
-For a startup hook, choose a stable, trusted copy of the whole skill. Run `hook-config codex` or `hook-config claude`. The output is a proposed JSON fragment containing local absolute paths. Show the user the command, destination and scope. After approval, merge only the new SessionStart entry into the project's `.codex/hooks.json` or `.claude/settings.local.json`. Preserve other settings and avoid duplicate entries. Keep machine-specific files private. Review the hook in the client. In a new chat, verify that the BackOnThread startup context arrived without running tools. If the client skips it, use `boot` manually.
+For a startup hook, choose a stable, trusted copy of the whole skill. Run `hook-config CLIENT` using the appropriate client below.
+
+| Client | Project file | Startup entry |
+|---|---|---|
+| `codex` | `.codex/hooks.json` | `hooks.SessionStart` |
+| `claude` | `.claude/settings.local.json` | `hooks.SessionStart` |
+| `antigravity` | `.agents/hooks.json` | `backonthread.SessionStart` |
+| `copilot` | `.github/hooks/backonthread.json` at the repository root | `hooks.sessionStart` with `version` set to 1 |
+
+Antigravity and Copilot receive a client-specific session prefix derived from the native ID. Apply that prefix to each helper invocation in this chat only. If a new hook changes the identity of an existing owner, preview first and get explicit approval for any handoff. Keep generated configuration local, especially repository hooks that could run in another checkout.
+
+The output is a proposed JSON fragment containing local absolute paths. Show the user the command, destination and scope. After approval, merge the startup entry into the corresponding file. Preserve other settings and avoid duplicate entries. Keep machine-specific files private. Review the hook in the client. In a new chat, verify that the BackOnThread startup context arrived without running tools. If the client skips it, use `boot` manually.
 
 ## Shared SQLite registry
 
-Ask before enrollment. Stop other writers, verify the current project and back up its private folder and referenced files. Run `storage sqlite` once per selected project. BackOnThread validates the existing records, commits a project row to the registry, verifies the result and replaces the state file with a small locator. Previous clients cannot read this locator. Use the updated skill in **both** clients. Confirm `boot` and a keyed `resume` match the original task, revision and next action.
+Ask before enrollment. Stop other writers, verify the current project and back up its private folder and referenced files. Run `storage sqlite` once per selected project. BackOnThread validates the existing records, commits a project row to the registry, verifies the result and replaces the state file with a small locator. Previous clients cannot read this locator. Use the updated skill in all clients. Confirm `boot` and a keyed `resume` match the original task, revision and next action.
 
-The registry lives at `~/.local/state/backonthread/registry.db` by default. Set `BACKONTHREAD_HOME` to a private absolute local directory to override it. Use the same directory for both clients, shell commands and hooks. The registry contains absolute project roots. Each project retains independent stack names, ownership, checkpoints, artifact hashes and components. Server-free operation remains available.
+The registry lives at `~/.local/state/backonthread/registry.db` by default. Set `BACKONTHREAD_HOME` to a private absolute local directory to override it. Use the same directory for all clients, shell commands and hooks. The registry contains absolute project roots. Each project retains independent stack names, ownership, checkpoints, artifact hashes and components. Server-free operation remains available.
 
 - **Back up** with `backup /path/to/new-private-copy.db`. Choose an unused filename in a private directory. It includes every enrolled project and any monitor events. Keep the project locators, source files and artifacts too.
 - **Move or downgrade** by stopping monitoring and running `storage json` in the original directory before moving. Verify `resume` and back up the portable state. The project leaves the registry. Other enrolled projects are unaffected.
@@ -38,7 +49,7 @@ Ask once during setup if the user requests additional features. Explain that the
 
 The interactive `install` menu also offers these choices. A noninteractive reinstall without flags preserves the saved preference. A fresh one defaults to Standard. Use `service status` to get the loopback dashboard address, scan coverage, CPU time and peak memory. The port is chosen at startup. `service stop` pauses the process while retaining login preferences. `service disable` stops monitoring and removes BackOnThread's login job. Before moving the helper, uninstalling it or changing client plugin versions, disable the job and remove only the related hook entries. Recreate approved hooks from the new helper path.
 
-For session activity and edit warnings, generate `hook-config codex --edits` or `hook-config claude --edits` for each enrolled root. Follow the same review process as for startup, keeping one SessionStart entry. Edit hooks inspect target paths locally for Codex apply_patch and Claude Edit, Write and MultiEdit. They never block tools. Overlap means two sessions recently targeted the same path. A tool request can fail. Filesystem samples alone cannot identify an author. Changes from shell commands and external editors have no attributed edit warning.
+For session activity and edit warnings, generate `hook-config CLIENT --edits` for each enrolled root. Follow the same review process as for startup, keeping one SessionStart entry. Edit hooks inspect target paths locally for Codex apply_patch and Claude Edit, Write and MultiEdit. Antigravity reports write_file and edit_file targets. Copilot reports recognized create, edit, str_replace_editor and apply_patch targets. These two clients show overlaps on the dashboard. The hooks make no permission decisions. Overlap means two sessions recently targeted the same path. A tool request can fail. Filesystem samples alone cannot identify an author. Changes from shell commands and external editors have no attributed edit warning.
 
 ## Data and limits
 

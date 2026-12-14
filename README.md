@@ -1,6 +1,6 @@
 # BackOnThread
 
-**Never lose the thread.** Save what you decided, the evidence behind it and the next step. Open a fresh conversation in Codex or Claude Code and pick up where you left off.
+**Never lose the thread.** Save what you decided, the evidence behind it and the next step. Open a fresh conversation in Codex, Claude Code, Google Antigravity or GitHub Copilot and pick up where you left off.
 
 ## Choose a workflow
 
@@ -11,11 +11,11 @@ Moving from Tasktrail? [Back up and reconnect your project](docs/agents.md#recon
 
 ## Install the plugin through your agent
 
-Open Codex or Claude Code in your project and send this message.
+Open Codex, Claude Code, Google Antigravity or GitHub Copilot in your project and send this message.
 
-> Install BackOnThread v1.0.0 from https://github.com/emoty88/backonthread. Read INSTALL.md at tag v1.0.0, guide me through setup, then show me STATUS and ROADMAP.
+> Install BackOnThread v1.1.0 from https://github.com/emoty88/backonthread. Read INSTALL.md at tag v1.1.0, guide me through setup, then show me STATUS and ROADMAP.
 
-**Agents handling installation should follow [INSTALL.md](INSTALL.md).** Choose a personal plugin for use across projects or a skill for this project alone. [Release notes](CHANGELOG.md) · [Reconnect an existing project](docs/agents.md#reconnect-existing-projects)
+**Agents handling installation should follow [INSTALL.md](INSTALL.md).** Codex and Claude Code offer personal plugins. All four clients can use a project skill. Antigravity and GitHub Copilot share one copy in `.agents/skills/backonthread/`. [Release notes](CHANGELOG.md) · [Reconnect an existing project](docs/agents.md#reconnect-existing-projects)
 
 Your agent asks which project to track, what you want to accomplish, and how you'll know it's done. It shows you the proposed files before making changes. You can start with a practice project, bring an existing project, or reconnect one you've already tracked.
 
