@@ -5,6 +5,16 @@ description: "Save what you decided and why with BackOnThread. Follow a side que
 
 # BackOnThread
 
+**Work with AI the way you think.**
+
+You ask a quick side question. Twenty messages later, you’re scrolling back to find where you left off.
+
+With BackOnThread, you can save what you decided and why, follow a side question, then bring the answer back to the task you paused. Open the same project folder in a new chat or another supported AI agent to see what comes next.
+
+*Never lose the thread.*
+
+## Agent instructions
+
 You guide the conversation. Run the helper yourself. Show the user their project, current task, evidence and next action in plain language. Keep private data local.
 
 ## Unassigned chat with occupied stacks

@@ -1,4 +1,14 @@
-# BackOnThread v1.3.0
+# BackOnThread v1.3.1
+
+**Work with AI the way you think.**
+
+The BackOnThread skill now opens with a short explanation of how to save a decision, follow a side question and pick up the task in a new chat. The agent instructions appear under their own heading.
+
+This update leaves skill discovery, commands and saved project data unchanged.
+
+[Installation guide](INSTALL.md)
+
+## BackOnThread v1.3.0
 
 **Work with AI the way you think.**
 
