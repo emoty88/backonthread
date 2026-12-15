@@ -113,7 +113,7 @@ In a synthetic test of the **standalone CLI**, the startup summary grew by **3 e
 <details>
 <summary>How we measured it</summary>
 
-The [benchmark](tests/v1/benchmark.py) repeats the same task data to isolate the effect of history length. The local startup hook retrieves a compact summary for the assigned chat. We timed 15 runs after the first and estimated the summary size with `o200k_base`.
+The [benchmark](tests/v1/benchmark.py) repeats the same task data to isolate the effect of history length. The read-only boot command retrieves a compact summary for the assigned chat. We timed 15 runs after the first and estimated the summary size with `o200k_base`.
 
 These figures cover only the standalone startup summary. Task wording, hardware, and tokenizers vary. Total chat usage also includes instructions, tools, and conversation. Timings exclude network and model latency.
 
@@ -152,7 +152,7 @@ Menus and inline views vary by client. Copilot and Antigravity recovery tests us
 
 ## What stays local
 
-The plugin saves progress in `.backonthread/` by default. Keep it out of Git and back it up privately. No background service is required. Your agent's own data handling still applies.
+The plugin saves progress in `.backonthread/` by default. Keep it out of Git and back it up privately. Startup hooks can help the agent recover your task without a background service. Ask to check another project by path or [enroll it for name lookup](plugins/backonthread/skills/backonthread/references/runtime.md). Your agent's own data handling still applies.
 
 [Privacy](SECURITY.md) · [Documentation](docs/method.md) · [Release notes](CHANGELOG.md) · [Contribute](CONTRIBUTING.md) · [MIT license](LICENSE)
 

@@ -53,12 +53,12 @@ class Transaction:
         self.con = con
 
     def registry(self):
-        # Never watch a stale path after a move or an interrupted migration.
+        # Never return a stale path after a move or an interrupted migration.
         roots = {}
         for key, path in self.con.execute('SELECT id,root FROM projects'):
             marker = Path(path)/'.backonthread/state.json'
             try:
-                if marker.resolve() != marker or marker.stat().st_size > 256:
+                if not marker.is_file() or marker.resolve() != marker or marker.stat().st_size > 256:
                     continue
                 if json.loads(marker.read_text()) == {'backonthread_sqlite_v1':key}:
                     roots[key] = path

@@ -1,4 +1,12 @@
-# BackOnThread v1.3.1
+# BackOnThread v1.4.0
+
+Startup hooks still identify your chat. Your agent retrieves the saved task separately with `boot`. Ask to check another enrolled project by folder name or ID, or use a known project path. Your current task stays in place.
+
+The standalone dashboard, its HTML report command, the background monitor, login job, edit tracking and automatic overlap warnings are retired. On-demand views, checkpoints, ownership and existing JSON and SQLite data remain available.
+
+**Before upgrading** follow the [migration notes](plugins/backonthread/skills/backonthread/references/runtime.md#upgrade-from-an-earlier-version) if you used monitoring.
+
+## BackOnThread v1.3.1
 
 **Work with AI the way you think.**
 

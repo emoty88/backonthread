@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from collab.context import startup_signal
 from collab.identity import chat_id, session_key
 from collab.v1.positions import boot
 from collab.v1.store import transaction
@@ -43,9 +44,9 @@ def handle(platform, event, database, scope):
     if not session or not Path(event["cwd"]).is_absolute():
         return None
     with transaction(database) as db:
-        text = boot(db, chat_id(platform, session), event["cwd"], scope)
-    if text:
-        return output(platform, session, text)
+        metadata = boot(db, chat_id(platform, session), event["cwd"], scope, metadata_only=True)
+    if metadata:
+        return output(platform, session, startup_signal(metadata))
 
 
 if __name__ == "__main__":

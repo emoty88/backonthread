@@ -122,8 +122,7 @@ def apply(links, changes):
 def main(root, action, argv):
     parser = argparse.ArgumentParser(prog='collab '+action, allow_abbrev=False,
         description='Connect local clients to the current registered workspace.' if action == 'install'
-        else 'Check local registration, skill links, session and view templates.',
-        epilog='Use install --mode or install --link separately for legacy monitoring and launcher options.')
+        else 'Check local registration, skill links, session and view templates.')
     parser.add_argument('--client', choices=[*FILES, 'all'], action='append')
     if action == 'install':
         parser.add_argument('--dry-run', action='store_true')

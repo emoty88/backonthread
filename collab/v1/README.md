@@ -6,7 +6,7 @@ Run `./bin/collab v1 --database PATH --project KEY` followed by a command. Use a
 
 For standalone recovery, configure a local command hook with `python3 -I "/path/to/hooks/v1_start.py" CLIENT "/path/to/work.db" KEY`. Use the absolute paths of this checkout and your private database. Use the [Antigravity](https://antigravity.google/docs/hooks/) named group with a direct `SessionStart` command for `antigravity`, or the [Copilot](https://docs.github.com/en/copilot/reference/hooks-reference) version 1 `sessionStart` Bash entry for `copilot`. Review the command before enabling it. Keep the configuration out of version control.
 
-Use the supplied `COLLAB_SESSION` prefix for each CLI call in that chat. Without a hook, set a unique per-chat `COLLAB_CHAT_ID` and clear inherited client IDs. The plugin’s `BACKONTHREAD_SESSION` belongs to its separate project store.
+Startup supplies access metadata. Run `boot` with the same database and project for the saved task. Use the supplied `COLLAB_SESSION` prefix for each CLI call in that chat. Without a hook, set a unique per-chat `COLLAB_CHAT_ID` and clear inherited client IDs. The plugin’s `BACKONTHREAD_SESSION` belongs to its separate project store.
 
 ## Try the two-chat workflow
 
@@ -90,7 +90,7 @@ All queue writes require the owning branch guard. No background job runs externa
 
 ## Local views and data safety
 
-Run `python3 dashboard/v1.py --database PATH` for the loopback dashboard on a free port. Refresh to see new writes. The project selector, branch buttons, commit details and older history are read-only. The HTML export is a static page. Use the next cursor to regenerate earlier pages. Treat exports, previews and backups as private even when bindings are omitted.
+Use `graph` to inspect branches and commits without a server. The HTML export is a static page. Use the next cursor to regenerate earlier pages. Treat exports, previews and backups as private even when bindings are omitted.
 
 - `--database NEW rehearse --source LEGACY_BACKUP` reads an explicit verified backup. This refers to older Collab SQLite databases only. The first registered key in each root becomes the project key and its stack maps to main. Validate that mapping before any promotion. Other stacks keep independent roots. `legacy` retains original records including parked work. Historical notes have unknown fields and separate recovery snapshots for the current paths.
 - `--database CANDIDATE backup --to NEW` and `--database BACKUP restore-db --to NEW` refuse existing destinations. `restore REF` is a separate operation on work history.

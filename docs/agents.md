@@ -4,9 +4,9 @@ Use [INSTALL.md](../INSTALL.md) for first-time setup. Codex and Claude Code offe
 
 For [Antigravity](https://antigravity.google/docs/hooks/) and [GitHub Copilot](https://docs.github.com/en/copilot/reference/hooks-reference), optional workspace hooks supply a per-chat session prefix. In [VS Code](https://code.visualstudio.com/docs/agent-customization/hooks), use the Copilot harness. Support covers local Unix workspaces. A cloud agent cannot recover state from your laptop.
 
-## Optional startup, storage and monitoring
+## Optional startup and shared storage
 
-Read the [local runtime guide](../plugins/backonthread/skills/backonthread/references/runtime.md) for compact startup and optional storage. Before moving a SQLite project, stop monitoring, back up the registry and switch the project to JSON. Remove any BackOnThread hooks pointing to the old installation before deleting it.
+Read the [local runtime guide](../plugins/backonthread/skills/backonthread/references/runtime.md) for compact startup and optional storage. Before moving a SQLite project, stop writers, back up the registry and switch the project to JSON. Remove any BackOnThread hooks pointing to the old installation before deleting it.
 
 ## Start a new conversation
 
@@ -29,4 +29,4 @@ For an existing BackOnThread project, preview the saved stack without initializi
 
 The installation instructions pin the marketplace to a release tag. To upgrade, ask the agent to review the new release’s INSTALL.md, confirm the new tag with you and update the marketplace reference and plugin together. Refreshing the old tag alone keeps the old version. For a project-only skill, review local edits before replacing the skill from the new revision. Verify HELP, then preview the existing project. Keep backups private.
 
-Before removing the plugin, disable any BackOnThread login job and monitoring, remove its hooks and return SQLite projects to JSON if you want portable copies. To remove it, disable or uninstall BackOnThread in the client that installed it, or remove only the approved project skill folder. Remove only the BackOnThread block from shared instructions. State, documents and snapshots remain local until separately removed. Restoring the skill reconnects them.
+Before removing the plugin, remove its hooks and return SQLite projects to JSON if you want portable copies. To remove it, disable or uninstall BackOnThread in the client that installed it, or remove only the approved project skill folder. Remove only the BackOnThread block from shared instructions. State, documents and snapshots remain local until separately removed. Restoring the skill reconnects them.

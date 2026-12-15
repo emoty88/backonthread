@@ -19,10 +19,9 @@ Run these through the bundled script as described in [SKILL.md](../SKILL.md). Up
 | Catalog a reusable file | `--stack KEY register ID FILE VERSION PURPOSE USAGE -r REV` |
 | Search component IDs and purposes | `find QUERY` |
 | Pin a verified component | `--stack KEY use ID -r REV` |
-| Generate a private standalone project summary | `dashboard` |
 | Read an optional project instruction block | `instructions CLIENT` with `codex`, `claude`, `antigravity` or `copilot` |
 
-For `boot`, `hook-config`, `storage`, `backup` and service controls see [the runtime guide](runtime.md).
+For `boot`, `hook-config`, `storage`, `backup`, `registry` and `lookup NAME` see [the runtime guide](runtime.md).
 
 One conversation can control one stack per project. Switching requires authorization to release the old stack before acquiring a different one. Never release as part of a preview. For CALL check the parent's saved next step first. For RETURN verify the restored parent and report the finding separately from the parent's decision.
 

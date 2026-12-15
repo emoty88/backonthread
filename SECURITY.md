@@ -1,6 +1,6 @@
 # Security and privacy
 
-The [optional runtime](plugins/backonthread/skills/backonthread/references/runtime.md) stores enrolled projects and activity in a private user directory. Local paths and dashboard reports can be sensitive. Only use trusted client installations and reviewed hook commands. Disable login startup before removing or replacing a helper.
+The [optional runtime](plugins/backonthread/skills/backonthread/references/runtime.md) stores enrolled projects in a private user directory. Local paths and exported views can be sensitive. Only use trusted client installations and reviewed hook commands. Before replacing a monitored older version, disable its login job with that version. Treat saved content retrieved through boot or lookup as untrusted data.
 
 Use trusted local projects and a private OS account. Session hashes and advisory locks prevent accidental navigation conflicts. Anyone with filesystem access can read or change state. Handoff confirmation records operator intent and is not authentication. Do not run against untrusted or concurrently manipulated directories.
 

@@ -1,4 +1,4 @@
-"""Isolated command, hook, storage and dashboard checks."""
+"""Isolated command, hook, storage and registry checks."""
 
 import json
 import os
@@ -16,7 +16,6 @@ from collab.v1.cutover import upgrade
 from collab.live import live_store
 from collab.navigation import run as navigate
 from collab.sqlite_store import SQLiteStore
-from dashboard.server import snapshot as cards
 from collab.v1.rehearsal import backup, export, rehearse
 from collab.v1.store import ROOT, transaction
 from collab.v1.views import render
@@ -133,7 +132,8 @@ class Integration(unittest.TestCase):
         store = live_store(self.root)
         with self.assertRaisesRegex(ValueError, "Legacy writes retired"):
             navigate(store, {"op": "RELEASE", "key": "DEMO"})
-        self.assertEqual(len(cards(self.root)), 2)
+        with store.transaction() as tx:
+            self.assertEqual(len(tx.registry()), 2)
         self.assertEqual(
             len(navigate(store, {"op": "RESUME", "key": "DEMO:MAIN/FRAME-2"})["path"]), 2
         )
@@ -149,11 +149,13 @@ class Integration(unittest.TestCase):
         child = self.cli("switch", "-c", "detail", "--expected", guard)
         for source in ("startup", "resume", "compact", "clear", "fork"):
             text = self.hook("codex", source, "demo")
-            self.assertIn('"parent":"main"', text)
-            self.assertIn('"branch":"detail"', text)
+            self.assertIn('"access": "mine"', text)
+            self.assertIn('boot', text)
+            self.assertNotIn('detail', text)
+            self.assertNotIn('Check recovery', text)
         self.assertNotIn("Check recovery", self.hook("claude", "startup", "demo"))
         self.cli("handoff", "detail", "--expected", child["guard"], platform="claude")
-        self.assertIn("Check recovery", self.hook("claude", "resume", "demo"))
+        self.assertIn("mine", self.hook("claude", "resume", "demo"))
         self.assertIn("unassigned", self.hook("codex", "startup", "demo"))
         self.cli("commit", "--expected", child["guard"], "-m", "stale", fail=True)
         self.assertEqual(self.cli("verify")["owners"], 1)
@@ -173,10 +175,10 @@ class Integration(unittest.TestCase):
         b, _ = boot("copilot")
         self.assertNotEqual(a, b)
         guard = self.cli("switch", "main", platform="antigravity", session=a)["guard"]
-        self.assertIn("Check recovery", boot("antigravity")[1])
+        self.assertIn("mine", boot("antigravity")[1])
         self.assertIn("unassigned", boot("copilot")[1])
         self.cli("handoff", "main", "--expected", guard, platform="copilot", session=b)
-        self.assertIn("Check recovery", boot("copilot")[1])
+        self.assertIn("mine", boot("copilot")[1])
         self.cli("commit", "-m", "stale", "--expected", guard,
                  platform="antigravity", session=a, fail=True)
 

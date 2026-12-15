@@ -1,5 +1,11 @@
 # BackOnThread roadmap
 
+## On-demand recovery · v1.4.0
+
+- [x] Retire the standalone dashboard, monitor, edit tracking and macOS login job.
+- [x] Keep startup hooks and retrieve saved text separately with `boot`.
+- [x] Look up enrolled projects by name or ID without changing focus.
+
 ## Agent plugin
 
 - [x] Install the shared skill through Codex and Claude Code.

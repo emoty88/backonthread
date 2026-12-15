@@ -48,7 +48,9 @@ class Portability(unittest.TestCase):
             cmd = config['hooks']['SessionStart'][-1]['hooks'][0]['command']
         out = subprocess.check_output(['/bin/sh','-c',cmd], cwd=self.root, env=self.env,
                                       input=json.dumps(event), text=True, timeout=5)
-        self.assertIn('Saved data only', out)
+        self.assertIn('read-only boot', out)
+        self.assertNotIn('Check mobile', out)
+        self.assertNotIn('Review recovery', out)
         self.assertNotIn('synthetic-id', out)
         if client in ('codex','claude'):
             return {'CODEX_THREAD_ID' if client=='codex' else 'CLAUDE_CODE_SESSION_ID':'synthetic-id'}
@@ -104,13 +106,23 @@ class Portability(unittest.TestCase):
         edit(b,'commit','-m','Child saved','--data','{"next":"Check mobile"}')
         c = self.connect('copilot')
         take(c,'layout')
+        self.assertEqual(self.connect('copilot'), c)
+        self.assertIn('Check mobile', self.call('boot', env=c, raw=True))
         self.assertEqual(self.call('status',env=c)['snapshot']['next'],'Check mobile')
         edit(c,'commit','-m','Child verified')
         edit(c,'switch','-')
         d = self.connect('antigravity')
         take(d,'main')
+        self.assertEqual(self.connect('antigravity'), d)
+        self.assertIn('Review recovery', self.call('boot', env=d, raw=True))
         self.assertEqual(self.call('status',env=d)['snapshot']['next'],'Review recovery')
         self.assertIn('Child verified',self.call('log','layout',env=d,raw=True))
+
+    def test_launcher_only(self):
+        self.call('install', '--link')
+        self.assertTrue(self.link.samefile(self.bin))
+        self.assertFalse(self.database.exists())
+        self.call('service', 'start', fail=True)
 
     def test_formats(self):
         self.call('install','--init','TEST','--client','all')

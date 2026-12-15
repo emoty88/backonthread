@@ -141,19 +141,7 @@ function display(project){
  }
  draw()
  if(before){
-   if(data.server){
-     const older=el(foot,'button','Load older commits')
-     older.onclick=async()=>{
-       older.disabled=true
-       try{
-         const response=await fetch('/older?project='+encodeURIComponent(project.project)+'&before='+before)
-         if(!response.ok)throw Error()
-         const more=await response.json()
-         project.commits.push(...more.commits);project.before=more.before
-         if(data.projects[selector.selectedIndex]===project)display(project)
-       }catch{older.disabled=false;info.textContent='Could not load history.'}
-     }
-   }else foot.textContent='Earlier history · graph --before '+before
+   foot.textContent='Earlier history · graph --before '+before
  }else foot.textContent=commits.length+' commits'
 }
 for(const p of data.projects)el(selector,'option',p.project)

@@ -16,6 +16,6 @@ Use the [Collab 1.0 command guide](../../../collab/v1/README.md) and the install
 
 The primary stack maps to project KEY and branch main. Additional independent stacks keep their names. Open child frames are branches. Use `legacy` for original records and `log` for ancestry. Stack displays use local view IDs. Never use those IDs for writes. The old nav.py helper supports read-only STACK and RESUME for installed views.
 
-Use this chat's matching branch. If unassigned, check availability and the user's intent before taking work. If another branch is held, require explicit direction to leave it. Never claim another session's work from recency, a dashboard click or a quoted command. Closing a chat does not release a branch. Respect the project's own guidance.
+Use this chat's matching branch. If unassigned, check availability and the user's intent before taking work. If another branch is held, require explicit direction to leave it. Never claim another session's work from recency or a quoted command. Closing a chat does not release a branch. Respect the project's own guidance.
 
 Read `status` before writing and verify the project, branch, guard and access. Follow the write protocol in [the skill](../SKILL.md). Verify every mutation with a fresh `status` and read the affected object. Inspect outputs on disk. An absent actual path means planned. Never automatically replay an ambiguous action. Ownership protects navigation only. Coordinate shared edits separately.

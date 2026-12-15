@@ -34,7 +34,7 @@ class Plugin(unittest.TestCase):
                 if skill in page.parents:
                     self.assertIn(skill, target.parents)
         expected = {"scripts/backonthread.py"} | {"scripts/runtime/" + name + ".py"
-            for name in ("__init__", "store", "settings", "hooks", "ipc", "activity", "web", "monitor", "service")}
+            for name in ("__init__", "store", "hooks")}
         self.assertEqual(expected, {str(p.relative_to(skill)) for p in skill.rglob("*.py")})
 
     def test_preserve_legacy_project(self):

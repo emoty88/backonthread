@@ -28,7 +28,7 @@ class Workflow(unittest.TestCase):
             self.assertNotIn("Traceback", run.stderr)
             return
         self.assertEqual(run.returncode, 0, run.stderr)
-        return run.stdout if args[0] == "dashboard" else json.loads(run.stdout)
+        return run.stdout if args[0] == "view" else json.loads(run.stdout)
 
     def test_restart(self):
         self.cli("checkpoint", "Release draft ready", "Decide whether to release", "-r", "1")
@@ -85,12 +85,13 @@ class Workflow(unittest.TestCase):
         self.cli("resume", fail=True)
         self.assertEqual(self.state.read_text(), "{}")
 
-    def test_report(self):
-        self.cli("checkpoint", "<script>", "review", "-r", "1")
+    def test_status_replaces_dashboard(self):
+        self.cli("checkpoint", "<script>alert(1)</script>", "review", "-r", "1")
         before = self.state.read_bytes()
-        page = self.cli("dashboard")
-        self.assertIn("&lt;script&gt;", page)
-        self.assertNotIn("<script>", page)
+        self.cli("dashboard", fail=True)
+        page = self.cli("view", "HISTORY", "--format", "html")
+        self.assertNotIn("<script>alert", page)
+        self.assertIn("review", page)
         self.assertEqual(before, self.state.read_bytes())
 
     def test_competing_writers(self):

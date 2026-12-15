@@ -134,7 +134,7 @@ def progress(db, b):
     )
 
 
-def boot(db, actor, cwd, scope=None):
+def boot(db, actor, cwd, scope=None, *, metadata_only=False):
     try:
         project = locate(db, cwd=cwd)["key"]
     except ValueError:
@@ -142,6 +142,10 @@ def boot(db, actor, cwd, scope=None):
     if scope and scope != project:
         return ""
     b = current(db, actor)
+    if metadata_only:
+        if b and b["project"] == project:
+            return dict(access="mine", revision=b["revision"])
+        return dict(access="bound elsewhere" if b else "unassigned")
     info = dict(project=project)
     if b and b["project"] == project:
         info.update(branch=b["name"], tip=b["tip"][:12], revision=b["revision"])

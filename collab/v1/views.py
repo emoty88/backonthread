@@ -36,9 +36,9 @@ def graph(db, key, actor, options):
     return dict(project=key, branches=branches, commits=rows, queues=queues, tags=tags, before=before)
 
 
-def render(data, fragment=False, server=False):
+def render(data, fragment=False):
     template = (ROOT / "components/collab-view/v1.html").read_text()
-    payload = dict(projects=data if isinstance(data, list) else [data], server=server)
+    payload = dict(projects=data if isinstance(data, list) else [data])
     html = template.replace("@@GRAPH@@", dump(payload).replace("<", r"\u003c"))
     if fragment:
         return html

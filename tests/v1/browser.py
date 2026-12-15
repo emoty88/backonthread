@@ -1,14 +1,13 @@
-"""Loopback browser test with a disposable registry and a synthetic two-merge graph."""
+"""Offline browser test with a disposable registry and a synthetic two-merge graph."""
 
 import subprocess
 import sys
 import tempfile
-import threading
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from collab.v1.api import run
-from dashboard.v1 import server
+from collab.v1.views import render
 
 
 def sample(db, root):
@@ -60,20 +59,8 @@ if __name__ == "__main__":
         db = root / "v1.db"
         sample(db, root)
         before = db.read_bytes()
-        with server(db) as http:
-            task = threading.Thread(target=http.serve_forever, daemon=True)
-            task.start()
-            try:
-                subprocess.run(
-                    [
-                        "node",
-                        Path(__file__).with_name("browser.js"),
-                        f"http://127.0.0.1:{http.server_port}",
-                    ],
-                    check=True,
-                    timeout=60,
-                )
-            finally:
-                http.shutdown()
-                task.join()
+        graph = root / "graph.html"
+        graph.write_text(render(run(db, None, "graph", all=True)))
+        subprocess.run(["node", Path(__file__).with_name("browser.js"), graph.as_uri()],
+                       check=True, timeout=60)
         assert before == db.read_bytes()

@@ -21,9 +21,14 @@ def main():
         if action == 'view':
             from .presentation import main as present
             return present(ROOT, args)
-        if action == 'doctor' or (action == 'install' and
-                (args or not (ROOT/'.collab/collaboration.db').exists() or is_v1(ROOT/'.collab/collaboration.db')) and
-                not any(a.split('=')[0] in ('--mode','--learn-more','--link') for a in args)):
+        if action == 'install' and args == ['--link']:
+            link = Path.home()/'.local/bin/collab'
+            link.parent.mkdir(parents=True, exist_ok=True)
+            if link.resolve() != ROOT/'bin/collab':
+                link.symlink_to(ROOT/'bin/collab')
+            print(json.dumps({'launcher': str(link)}))
+            return
+        if action in ('doctor', 'install'):
             from .integration import main as integrate
             return integrate(ROOT, action, args)
     except ERRORS as error:
@@ -32,7 +37,7 @@ def main():
     if sys.argv[1:2] == ['v1']:
         from .v1.cli import main as candidate
         return candidate(sys.argv[2:])
-    if sys.argv[1:2] not in (['service'], ['install'], ['nav']):
+    if sys.argv[1:2] != ['nav']:
         live = ROOT / '.collab/collaboration.db'
         if is_v1(live):
             from .v1.cli import main as work
@@ -50,12 +55,8 @@ def main():
     export = commands.add_parser('export', help='Export all stacks of a project without owners')
     export.add_argument('key')
     export.add_argument('--to', type=Path, required=True)
-    from . import service
-    service.add_commands(commands)
     args = parser.parse_args()
     try:
-        if args.action in ('service', 'install'):
-            return service.manage(ROOT, args)
         if args.action == 'register':
             from .projects import register
             result = register(live_store(ROOT), args.source)

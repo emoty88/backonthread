@@ -21,7 +21,7 @@ def parser(default_database=None):
     cli = argparse.ArgumentParser(
         prog="collab" if default_database else "collab v1",
         description="Collab 1.0 · work history",
-        epilog="Use collab install, collab doctor, collab view COMMAND --format auto, or collab service.",
+        epilog="Use collab install, collab doctor or collab view COMMAND --format auto.",
     )
     cli.add_argument(
         "--database",

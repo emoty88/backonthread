@@ -16,7 +16,6 @@ class LiveStore:
 
     @contextmanager
     def transaction(self, write=False):
-        # The monitor uses the same connection for its separate event table.
         with transaction(self.path, write) as db:
             yield View(self.root, db)
 

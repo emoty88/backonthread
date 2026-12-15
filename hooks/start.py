@@ -6,7 +6,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from collab.context import boot, format_context
+from collab.context import boot, startup_signal
 from collab.identity import chat_id, session_key
 from collab.live import live_store
 
@@ -47,10 +47,10 @@ def handle(platform, event, store, scope=None):
     if getattr(store, 'version', 1) == 2:
         from collab.v1.positions import boot as recover
         with store.transaction() as tx:
-            context = recover(tx.con, identity, event['cwd'], scope)
+            context = startup_signal(recover(tx.con, identity, event['cwd'], scope, metadata_only=True))
     else:
         data = boot(store, event['cwd'], identity, scope=scope)
-        context = format_context(data) if data else None
+        context = startup_signal(data) if data else None
     if context:
         return output(platform, session, context)
 
@@ -63,13 +63,5 @@ if __name__ == '__main__':
         result = handle(sys.argv[1], event, live_store(ROOT), scope)
         if result:
             print(json.dumps(result, ensure_ascii=False))
-            if (ROOT / '.collab/monitor.sock').exists():
-                from collab.ipc import request
-                try:
-                    request(ROOT, dict(op='event', client=sys.argv[1], scope=scope,
-                                       session=chat_id(sys.argv[1], startup_session(sys.argv[1], event)),
-                                       event='session', cwd=event['cwd']), timeout=0.15)
-                except (OSError, ValueError):
-                    pass  # Optional telemetry must never invalidate successful recovery.
     except (KeyError, ValueError, OSError, TypeError, AttributeError, IndexError, sqlite3.Error):
         print('Collaboration startup unavailable. Run the boot fallback.', file=sys.stderr)
