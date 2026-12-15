@@ -1,5 +1,8 @@
 """Project-local task navigation. All changes use one project lock."""
 import argparse
+from collections import defaultdict
+from string import Template
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from html import escape
 from datetime import datetime, timezone
 from contextlib import contextmanager
@@ -16,6 +19,7 @@ import sqlite3
 
 
 SKILL = Path(__file__).resolve().parents[1]
+HERE = SKILL / "views"
 sys.path.insert(0, str(SKILL / "scripts"))
 from runtime import store, hooks, service
 
@@ -350,7 +354,7 @@ def inventory(root, data, digest, project):
     return rows
 
 
-def timeline(stack):
+def stack_events(stack):
     return [dict(revision=e["revision"], event=e["action"], summary=e["note"],
                  name=e.get("completed", e["path"][-1])["goal"],
                  next_action=e["path"][-1]["next"],
@@ -406,7 +410,7 @@ def collect(root, selected, user, mode, lock, load_state, summary, digest):
                     result["home"] = label
                 path = view["path"]
                 point = view["checkpoint"]
-                events = timeline(stack)
+                events = stack_events(stack)
                 result["events"][label] = events
                 result["stacks"][label] = dict(
                     project=project, title=path[-1]["goal"], access=access,
@@ -479,26 +483,140 @@ def guide(fields, reads):
     return groups
 
 
-def branches(s, projects_only, parent=None):
-    out = []
-    for key, project in s["projects"].items():
-        if project["parent"] != parent:
-            continue
-        title = escape(project["name"])
-        children = branches(s, projects_only, key)
-        if projects_only:
-            out.append(f'<button data-p="{escape(key)}">{title}</button>')
-            if children:
-                out.append('<details open><summary>Subprojects</summary>' + children + '</details>')
-        else:
-            out.append(f'<details open data-start><summary>{title}</summary>')
-            for label, item in s["stacks"].items():
-                if item["project"] == key:
-                    style = {"This chat": "mine", "Other chat": "other"}.get(item["access"], "")
-                    out.append(f'<button data-k="{escape(label)}" class="{style}">'
-                               f'{escape(label)}<small>{item["access"]}</small></button>')
-            out.append(children + '</details>')
-    return "".join(out)
+def project_map(directory):
+    """Render each project once, even with missing or cyclic parent records."""
+    children = defaultdict(list)
+    for key, item in directory.items():
+        parent = item['parent']
+        children[parent if parent in directory else None].append(key)
+    seen = set()
+
+    def node(key):
+        if key in seen:
+            return ''
+        seen.add(key)
+        item = directory[key]
+        name = item['name']
+        label = name if len(name) <= 17 else key
+        button = (f'<button data-p="{escape(key)}" title="{escape(name)}" '
+                  f'aria-label="{escape(name)} ({escape(key)})">{escape(label)}</button>')
+        nested = ''.join(node(k) for k in children[key])
+        group = f'<ul>{nested}</ul>' if nested else ''
+        return f'<li>{button}{group}</li>'
+
+    return ''.join(node(k) for k in [*children[None], *directory])
+
+
+class Fragment(str):
+    """Rendered markup. All other template arguments are plain text."""
+
+
+def component(file, **fields):
+    template = Template((HERE / file).read_text())
+    values = {key: value if isinstance(value, Fragment) else escape(str(value))
+              for key, value in fields.items()}
+    return Fragment(template.substitute(values))
+
+
+# Root, command, icon, header controls and footer content. Only static markup here.
+VIEWS = {
+    'compact': ('stack-demo', 'STACK', 'layers',
+        '<select id="stack-inspect" aria-label="Preview stack"></select>',
+        '<span class="row"><i data-lucide="eye" aria-hidden="true"></i>Read-only snapshot · @@COUNT@@</span><button type="button">@@HOME@@</button>'),
+    'tree': ('stack-tree', 'STACK ALL', 'folder-tree',
+        '<small>@@COUNT@@</small><button id="expand">Expand all</button>',
+        '<span class="row"><span class="mine">This chat</span><span class="other">Other chat</span><span>Available</span></span><button id="home">Back to this chat</button>'),
+    'projects': ('project-map', 'TREE', 'network',
+        '<small>@@COUNT@@</small><button>@@RESET@@</button>',
+        '<i data-lucide="eye" aria-hidden="true"></i>@@FOCUS@@'),
+    'roadmap': ('road-preview', 'ROADMAP', 'milestone',
+        '<nav><button>Current stack</button><button>Whole project</button></nav>',
+        ''),
+    'history': ('hist-demo', 'HISTORY', 'history',
+        '<select aria-label="Preview stack"></select>',
+        'Read-only · Pacific time<span></span>'),
+    'artifacts': ('artifact-preview', 'ARTIFACTS', 'files',
+        '<select aria-label="Project"><option value="all">All projects</option></select>',
+        'Read-only · Local file hashes checked'),
+    'components': ('catalog-demo', 'COMPONENTS', 'blocks',
+        '<select aria-label="Origin stack"><option value="all">All origins</option></select>',
+        'Read-only component catalog'),
+    'help': ('collab-help', 'HELP', 'book-open',
+        '<input type="search" placeholder="Search commands or goals…" aria-label="Search all commands">',
+        'Read-only guide · Expand a command for usage and examples.'),
+    'status': ('collab-status', 'STATUS', 'activity',
+        '<span>@@PROJECT@@</span><small>Revision @@REVISION@@</small>',
+        '<details><summary>@@LABEL@@</summary>@@DETAILS@@</details>'),
+}
+
+
+def layout(mode, **slots):
+    """Compose the shell first, then insert escaped text or trusted fragments once."""
+    root, command, icon, controls, content = VIEWS[mode]
+    header = component('shared/header.html', command=command, icon=icon,
+                       controls=Fragment(controls))
+    footer = component('shared/footer.html', content=Fragment(content)) if content or mode == "roadmap" else ''
+    page = component('shared/layout.html', root=root, command=command,
+                     theme=Fragment((HERE / 'shared/theme.css').read_text()),
+                     header=header, footer=footer,
+                     body=Fragment((HERE / (mode+'.html')).read_text()),
+                     script=Fragment((HERE / (mode+'.js')).read_text()))
+    if mode in ('compact', 'tree', 'history'):
+        slots['CHECKPOINTS'] = Fragment((HERE / 'shared/checkpoints.js').read_text())
+
+    def insert(match):
+        value = slots[match[1]]
+        return value if isinstance(value, Fragment) else escape(str(value))
+    return re.sub(r'@@([A-Z]+)@@', insert, page)
+
+
+def timeline(events):
+    return Fragment(''.join(component('shared/timeline-row.html', kind=kind,
+                                      icon=icon, label=label, text=text)
+                            for kind, icon, label, text in events))
+
+
+def checklist(rows):
+    if not rows:
+        return ''
+    count = sum(row[1] == 0 for row in rows)
+    segments = ''.join('<span></span>' if row[1] == 0 else '<span class="pending"></span>'
+                       for row in rows)
+    return Fragment(f'<div class="progress-label">Branch checklist · {count} of {len(rows)} complete</div>'
+                    f'<div class="track" aria-hidden="true">{segments}</div>')
+
+
+def checkpoint_time(value):
+    if not value:
+        return ''
+    try:
+        date = datetime.fromisoformat(value.replace('Z', '+00:00'))
+        if date.tzinfo:
+            return date.astimezone(ZoneInfo('America/Los_Angeles')).strftime('%b %d, %Y · %I:%M %p %Z')
+    except (ValueError, ZoneInfoNotFoundError):
+        pass
+    return value
+
+
+def status_view(data):
+    title, goal, step = data['title'], data['goal'], data['now']
+    events = timeline([
+        ('saved', 'circle-check', 'Saved', data['saved']),
+        ('now', 'circle-dot', 'Now', step),
+        ('next', 'circle', 'Next', data['next']),
+    ])
+    metadata = ' · '.join(filter(None, (data['checkpoint'], data['timestamp'])))
+    content = f'<h2>{escape(title)}</h2>'
+    if not data['checklist']:
+        content += '<p>No stack checklist</p>'
+    if goal != step:
+        content += f'<p>{escape(goal)}</p>'
+    if metadata:
+        content += f'<p>{escape(metadata)}</p>'
+    return layout('status', ACCESS=data['access'], PROJECT=data['project'], REVISION=data['revision'],
+                  BRANCH=data['branch'], EVENTS=events,
+                  PROGRESS=checklist(data['checklist']), DETAILS=Fragment(content),
+                  LABEL='Goal and checkpoint details' if goal != step else 'Checkpoint details')
 
 
 def markdown(mode, s, groups, scopes):
@@ -589,29 +707,49 @@ def render(mode, s, fmt, fields, reads):
         path="Choose a stack to preview", rev="—", name="No checkpoint", summary="",
         next="Ask to preview a stack by name", history=[]))
     scopes = [[home, current["next"], s["queue"]], ["Project", "Project milestones", s["plan"]]]
-    if fmt == "markdown":
+    if fmt == "json":
+        return json.dumps(dict(view=mode, data=groups if mode=="HELP" else s), ensure_ascii=False)
+    if fmt == "markdown" or fmt == "auto":
         return markdown(mode, s, groups, scopes)
-    values = {}
-    if mode in ("STACK", "STACK ALL", "TREE"):
-        directory = mode == "TREE"
-        data = s["projects"] if directory else {**stacks, home: current}
-        values.update(DATA=payload(dict(data=data, home="." if directory else home)),
-                      COUNT=counts(s, directory), HOME=escape(home), FOCUS="Current project",
-                      TREE=branches(s, directory) if mode != "STACK" else "")
+    def encoded(value):
+        return Fragment(payload(value))
+
+    if mode == "TREE":
+        source = layout(template, DATA=encoded(dict(data=s["projects"], home=".")),
+                        COUNT=counts(s, True), RESET="Current project", FOCUS="Current project",
+                        TREE=Fragment(project_map(s["projects"])))
+    elif mode in ("STACK", "STACK ALL", "HISTORY"):
+        for key, events in s["events"].items():
+            for item in events:
+                item["timestamp"] = checkpoint_time(item["created_at"])
+                item["text"] = item["summary"] or item["name"]
+            stacks[key]["history"] = list(reversed(events))
+        if mode == "HISTORY":
+            source = layout(template, DATA=encoded(dict(data=s["events"], home=home)))
+        else:
+            buttons = []
+            for project, info in s["projects"].items():
+                buttons.append('<details open data-start><summary>'+escape(info["name"])+'</summary>')
+                for label, item in stacks.items():
+                    if item["project"] == project:
+                        style = {"This chat":"mine","Other chat":"other"}.get(item["access"],"")
+                        buttons.append(f'<button data-k="{escape(label)}" class="{style}">{escape(label)}</button>')
+                buttons.append("</details>")
+            source = layout(template, DATA=encoded(dict(data={**stacks,home:current},home=home)),
+                            COUNT=counts(s,False), HOME="Back to "+home, TREE=Fragment("".join(buttons)))
     elif mode == "STATUS":
-        values = dict(KEY=escape(home), REV=escape(str(current["rev"])), TITLE=escape(current["title"]),
-                      GOAL=escape(current["path"]), NEXT=escape(current["next"]),
-                      NAME=escape(current["name"]), SUMMARY=escape(current["summary"]),
-                      COUNT=progress(s["queue"]), SEGMENTS="".join(
-                          '<span class="pending"></span>' if r[1] else '<span></span>'
-                          for r in s["queue"]))
+        source = status_view(dict(project="BackOnThread", branch=home, access=current["access"],
+            revision=current["rev"], title=current["title"], goal=current["path"],
+            now=current["title"], saved=current["summary"], next=current["next"],
+            checkpoint=current["name"], timestamp="", checklist=s["queue"]))
     elif mode == "ROADMAP":
-        values["VIEWS"] = payload(scopes)
+        source = layout(template, VIEWS=encoded(scopes))
+    elif mode == "HELP":
+        source = layout(template, GROUPS=encoded(groups))
+    elif mode == "ARTIFACTS":
+        source = layout(template, DATA=encoded(dict(data=s["files"],unavailable=s["missing"])))
     else:
-        values["DATA"] = payload({"HELP": groups, "COMPONENTS": s["catalog"],
-            "ARTIFACTS": dict(data=s["files"], unavailable=s["missing"]),
-            "HISTORY": dict(data=s["events"], home=home)}[mode])
-    source = (SKILL / "views" / (template + ".html")).read_text(encoding="utf-8")
+        source = layout(template, DATA=encoded(s["catalog"]))
     # Supply local decorative glyphs in place of the host icon library.
     icons = {"layers": "▤", "folder-tree": "⌘", "network": "◇", "milestone": "◆",
              "history": "↶", "files": "▧", "blocks": "▦", "activity": "∿",
@@ -619,15 +757,9 @@ def render(mode, s, fmt, fields, reads):
     source = re.sub(r'<i data-lucide="([a-z-]+)" aria-hidden="true"></i>',
                     lambda m: '<span aria-hidden="true">' + icons.get(m[1], "") + '</span>',
                     source)
-    body = re.sub(r"@@([A-Z]+)@@", lambda match: values[match[1]], source)
+    body = source
     if s["missing"] and mode != "ARTIFACTS":
         body = '<p role="status">Unavailable · ' + escape(", ".join(s["missing"])) + '</p>' + body
-    body = """<style>
-.viz-dotted-background{color-scheme:light dark;overflow-wrap:anywhere}
-.viz-dotted-background *{box-sizing:border-box;min-width:0}
-.viz-dotted-background :focus-visible{outline:3px solid light-dark(#045ec5,#80caff);outline-offset:-3px}
-@media(max-width:500px){.viz-dotted-background :is(header,footer,nav){flex-wrap:wrap}}
-</style>""" + body
     if fmt == "inline":
         return body
     return f"""<!doctype html><html lang="en"><meta charset="utf-8">
@@ -657,7 +789,7 @@ def arguments():
             sub.add_argument("--edits", action="store_true")
     view = commands.add_parser("view", help="Read-only project visualization")
     view.add_argument("mode", nargs="+", help="View name, e.g. STACK ALL or HELP")
-    view.add_argument("--format", choices=("html", "inline", "markdown"), default="html")
+    view.add_argument("--format", choices=("html", "inline", "markdown", "json", "auto"), default="html")
     for name, fields in FIELDS.items():
         sub = commands.add_parser(name)
         for field in fields.split():

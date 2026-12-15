@@ -1,69 +1,19 @@
-<div id="catalog-demo" class="viz-dotted-background">
 <style>
-#catalog-demo{--ink:light-dark(#192d27,#edf6f0);--sub:light-dark(#54695f,#b2c1bb);--line:light-dark(#dce5e1,#394b44);--paper:light-dark(#fff,#19221f);--green:light-dark(#00684b,#83e4b9);--wash:light-dark(#e6f6ef,#233f35);padding:16px 5px;container-type:inline-size}
-#catalog-demo article{font:14px/1.5 system-ui;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:17px;max-width:690px;margin:auto;overflow-wrap:anywhere}
-#catalog-demo header,#catalog-demo nav,#catalog-demo .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-#catalog-demo header{padding:14px 18px;justify-content:space-between;border-bottom:1px solid var(--line)}
+#catalog-demo nav,#catalog-demo .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #catalog-demo nav{padding:12px 16px 4px}
-#catalog-demo button,#catalog-demo select{font:500 13px system-ui;color:inherit;cursor:pointer;border:none;background:transparent;padding:8px;border-radius:8px;text-align:left}
-#catalog-demo select{border:1px solid var(--line);background:var(--paper);max-width:100%}
-#catalog-demo button[aria-pressed=true]{background:var(--wash);color:var(--green)}
-#catalog-demo small,#catalog-demo p{font-size:13px;color:var(--sub)}
-#catalog-demo main{padding:0 18px 12px}
-#catalog-demo details+details{border-top:1px solid var(--line)}
+#catalog-demo small,#catalog-demo p{font-size:13px;color:var(--muted-ink)}
+#catalog-demo main{padding:0 var(--pad) 12px}
+#catalog-demo details+details{border-top:1px solid var(--edge)}
 #catalog-demo summary{cursor:pointer;list-style:none;padding:13px 0;display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px 12px}
 #catalog-demo summary::-webkit-details-marker{display:none}
-#catalog-demo summary:after{content:'+';color:var(--sub);grid-area:1/2}
+#catalog-demo summary:after{content:'+';color:var(--muted-ink);grid-area:1/2}
 #catalog-demo details[open] summary:after{content:'−'}
-#catalog-demo code{font:500 13px ui-monospace,monospace;color:var(--green)}
+#catalog-demo code{font:500 13px ui-monospace,monospace;color:var(--leaf)}
 #catalog-demo p{margin:0;grid-column:1/-1}
-#catalog-demo dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;background:var(--wash);padding:14px;border-radius:10px;margin:0 0 14px;font-size:13px}
+#catalog-demo dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;background:var(--tint);padding:14px;border-radius:10px;margin:0 0 14px;font-size:13px}
 #catalog-demo dt{font-weight:600}
 #catalog-demo dd{margin:0;min-width:0}
 @container(max-width:440px){#catalog-demo dl{grid-template-columns:1fr;gap:4px}#catalog-demo dd{margin-bottom:6px}}
-@media(pointer:coarse){#catalog-demo button,#catalog-demo summary,#catalog-demo select{min-height:44px}}
 </style>
-<article aria-label="Reusable component catalog">
-<header><div class="row"><i data-lucide="blocks" aria-hidden="true"></i><b>COMPONENTS</b></div><select aria-label="Origin stack"><option value="all">All origins</option></select></header>
 <nav aria-label="Component type"></nav>
 <main aria-live="polite"></main>
-</article>
-</div>
-<script>
-(()=>{
-const data=@@DATA@@
-const root=document.getElementById('catalog-demo'),q=s=>root.querySelector(s),pick=q('select')
-const types=['all',...new Set(data.map(c=>c.type))]
-for(const k of new Set(data.map(c=>c.origin)))pick.append(new Option(k,k))
-let type='all',opened=new Set()
-const add=(parent,tag,text)=>{const el=document.createElement(tag);if(text)el.textContent=text;parent.append(el);return el}
-function draw(){
-const rows=data.filter(c=>pick.value==='all'||c.origin===pick.value)
-const nav=q('nav'),main=q('main')
-nav.replaceChildren()
-main.replaceChildren()
-for(const t of types){
-const n=rows.filter(c=>t==='all'||c.type===t).length
-const b=add(nav,'button',t[0].toUpperCase()+t.slice(1)+' · '+n)
-b.setAttribute('aria-pressed',String(type===t))
-b.onclick=()=>{type=t;draw();q('nav [aria-pressed=true]').focus()}
-}
-for(const item of rows.filter(c=>type==='all'||type===c.type)){
-const d=add(main,'details'),s=add(d,'summary'),line=add(s,'div')
-line.className='row'
-add(line,'code',item.id)
-add(line,'small','v'+item.version+' · '+item.origin)
-add(s,'p',item.purpose)
-const dl=add(d,'dl')
-for(const [title,value] of [['Usage',item.usage],['Location',item.location],['Dependencies',item.dependencies.join(' · ')||'None recorded'],['Changes',item.changes]]){
-add(dl,'dt',title);add(dl,'dd',value)
-}
-d.open=opened.has(item.id)
-s.onclick=()=>{if(d.open)opened.delete(item.id);else opened.add(item.id)}
-}
-if(!main.children.length)add(main,'p','No components match this origin and type.')
-}
-pick.onchange=()=>{draw()}
-draw()
-})()
-</script>

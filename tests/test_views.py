@@ -25,7 +25,7 @@ class Views(unittest.TestCase):
     def test_all_formats(self):
         self.assertEqual(set(MODES), set(IMPLEMENTED))
         for name in MODES:
-            for fmt in ("inline", "markdown", "html"):
+            for fmt in ("inline", "markdown", "html", "json", "auto"):
                 out = run(self.root, "view", name, "--format", fmt)
                 self.assertIn(name, out)
                 self.assertNotIn("@@", out)
@@ -33,7 +33,7 @@ class Views(unittest.TestCase):
                 self.assertNotIn("Synthetic file contents", out)
                 self.assertNotIn(json.loads(self.before[self.root / ".backonthread/state.json"])
                                  ["stacks"]["main"]["owner"], out)
-                self.assertEqual("<article" in out, fmt != "markdown")
+                self.assertEqual("<article" in out, fmt in ("html", "inline"))
                 self.assertEqual("<!doctype" in out, fmt == "html")
         self.assertEqual(self.files(), self.before)
 
@@ -118,7 +118,7 @@ class Views(unittest.TestCase):
                         self.assertIn("Ship", page.inner_text("main"))
                     elif name == "HISTORY":
                         page.click("#sort")
-                        self.assertIn("r1", page.locator("summary").first.inner_text())
+                        self.assertIn("Revision: 1", page.locator("summary").first.inner_text())
                         page.locator("summary").nth(2).click()
                         self.assertIn("Parent return point", page.inner_text("main"))
                     elif name == "ARTIFACTS":

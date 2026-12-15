@@ -1,0 +1,111 @@
+{
+  "Views": [
+    [
+      "STATUS",
+      "What should I do next?",
+      "See your goal, progress, latest checkpoint and next action."
+    ],
+    [
+      "STACK",
+      "Where am I in the current task?",
+      "Preview the current path or another stack without switching."
+    ],
+    [
+      "STACK ALL",
+      "Which stacks are available?",
+      "Compare stack owners, revisions and checkpoints across projects."
+    ],
+    [
+      "TREE",
+      "How are my projects related?",
+      "See how projects, subprojects and stacks fit together."
+    ],
+    [
+      "ROADMAP",
+      "What’s complete and what’s planned?",
+      "Compare the current stack queue with milestones for the whole project."
+    ],
+    [
+      "HISTORY",
+      "What happened in earlier sessions?",
+      "Browse checkpoints by revision and inspect saved return points."
+    ],
+    [
+      "ARTIFACTS",
+      "Where are my deliverables?",
+      "Filter by project and check which files are planned, delivered or missing."
+    ],
+    [
+      "COMPONENTS",
+      "What can I reuse?",
+      "Find reusable skills and workflows, their usage and dependencies."
+    ]
+  ],
+  "Navigation": [
+    [
+      "RESUME",
+      "Recover a saved task.",
+      "Read the saved path, checkpoint and next action. Taking control of a stack held elsewhere requires an explicit handoff.",
+      "RESUME guide",
+      "Read-only lookup"
+    ],
+    [
+      "CHECKPOINT",
+      "Save progress without leaving the task.",
+      "Record what changed and where to continue.",
+      "CHECKPOINT Tested the compact view. Next, review the project tree.",
+      "Saves progress"
+    ],
+    [
+      "CALL",
+      "Start a side task.",
+      "Save the parent return point, then enter the child task.",
+      "CALL Check the mobile layout. Finish when every row fits. Then return to reviewing HELP.",
+      "Changes focus"
+    ],
+    [
+      "RETURN",
+      "Finish a side task and go up one level.",
+      "Return to the parent task with results and any remaining issues.",
+      "RETURN with findings. All rows fit at 360 px.",
+      "Returns to parent"
+    ],
+    [
+      "RETURN + park",
+      "Leave a side task unfinished.",
+      "Return to the parent and record where to pick up the unfinished work.",
+      "RETURN and park this task. Resume at testing the narrow layout.",
+      "Parks the child task"
+    ]
+  ],
+  "Stack ownership": [
+    [
+      "NEW",
+      "Start an independent line of work.",
+      "Create a new root stack for a separate objective. Release your current stack before switching.",
+      "Start a new stack for accessibility testing.",
+      "Creates a stack"
+    ],
+    [
+      "CLAIM",
+      "Take an available stack.",
+      "Choose a saved stack that no other chat controls.",
+      "Claim guide for this chat.",
+      "Changes ownership"
+    ],
+    [
+      "HANDOFF",
+      "Move a stack from another chat.",
+      "Explicitly transfer control while keeping the saved path and progress.",
+      "Hand off guide to this chat.",
+      "Transfers ownership"
+    ],
+    [
+      "RELEASE",
+      "Leave the stack available for another chat.",
+      "Make the stack available to another chat and keep its progress.",
+      "Release guide.",
+      "Releases ownership"
+    ]
+  ]
+}

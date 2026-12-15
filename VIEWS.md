@@ -24,3 +24,5 @@ Interactive panels depend on your client. Ask for a local HTML file if you want 
 - COMPONENTS reads local registrations and the configured descendants. Register with the existing register command. No registry or seed data is installed automatically.
 
 Keep snapshots private. They contain user-entered tasks, checkpoint text and relative file names. Never enter secrets, personal paths or chat transcripts. Use synthetic data for sharing. Multi-project reads are consistent per project only.
+
+The plugin also accepts `--format json` for a snapshot and `--format auto` for portable Markdown. The standalone CLI has its own [view command](components/collab-view/README.md).

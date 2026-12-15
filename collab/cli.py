@@ -16,6 +16,19 @@ ERRORS = (KeyError, ValueError, TypeError, AttributeError, OSError, sqlite3.Erro
 
 
 def main():
+    action, args = (sys.argv[1] if len(sys.argv)>1 else None), sys.argv[2:]
+    try:
+        if action == 'view':
+            from .presentation import main as present
+            return present(ROOT, args)
+        if action == 'doctor' or (action == 'install' and
+                (args or not (ROOT/'.collab/collaboration.db').exists() or is_v1(ROOT/'.collab/collaboration.db')) and
+                not any(a.split('=')[0] in ('--mode','--learn-more','--link') for a in args)):
+            from .integration import main as integrate
+            return integrate(ROOT, action, args)
+    except ERRORS as error:
+        sys.exit(str(error))
+
     if sys.argv[1:2] == ['v1']:
         from .v1.cli import main as candidate
         return candidate(sys.argv[2:])

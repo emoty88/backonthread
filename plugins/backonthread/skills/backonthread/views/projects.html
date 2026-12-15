@@ -1,58 +1,41 @@
-<div id="project-map" class="viz-dotted-background">
 <style>
-#project-map{padding:12px 4px;--paper:light-dark(#fff,#19221f);--line:light-dark(#dce5e1,#394b44);--ink:light-dark(#192d27,#e4eee9);--secondary:light-dark(#54695f,#adc0b7);--active:light-dark(#006849,#83e4b9);--wash:light-dark(#e5f5ed,#233f35);container-type:inline-size}
-#project-map article{font:14px/1.45 system-ui;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden}
-#project-map header,#project-map footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px}
-#project-map header{border-bottom:1px solid var(--line)}
-#project-map footer{border-top:1px solid var(--line);color:var(--secondary);font-size:12px}
-#project-map button,#project-map summary{border:0;background:none;color:inherit;cursor:pointer;font:inherit;text-align:left;padding:6px}
-#project-map header button{margin-left:auto;color:var(--active)}
-#project-map main{display:grid;grid-template-columns:52% 48%}
-#project-map nav{padding:12px;border-right:1px solid var(--line)}
-#project-map nav nav{margin-left:12px;padding:0 0 0 10px;border-left:1px solid var(--line);border-right:0}
-#project-map nav button{display:block;width:100%;border-radius:7px;overflow-wrap:anywhere}
-#project-map button:hover,#project-map summary:hover{color:var(--active)}
-#project-map button[aria-pressed=true]{background:var(--wash);color:var(--active);font-weight:600}
-#project-map small,#project-map summary{font-size:12px;color:var(--secondary)}
-#project-map aside{padding:20px;overflow-wrap:anywhere}
-#project-map h2{font:600 20px system-ui;margin:5px 0}
-#project-map p{margin:10px 0 20px}
-#project-map section{padding:9px 0;border-bottom:1px solid var(--line)}
-#project-map code{font:12px ui-monospace,monospace;color:var(--active)}
-@container(max-width:540px){#project-map main{display:block}#project-map aside{border-top:1px solid var(--line)}}
-@media(pointer:coarse){#project-map button,#project-map summary{min-height:44px}}
-</style>
-<article aria-label="Project hierarchy">
-<header><i data-lucide="network" aria-hidden="true"></i><b>TREE</b><small>@@COUNT@@</small><button>Collapse all</button></header>
-<main>
-<nav aria-label="Projects">
-@@TREE@@</nav>
-<aside aria-live="polite"><small></small><h2></h2><code></code><p></p><b></b><div></div></aside>
-</main>
-<footer><i data-lucide="eye" aria-hidden="true"></i>Read-only preview · @@FOCUS@@</footer>
-</article>
-</div>
-<script>
-(()=>{
-const {data,home}=@@DATA@@
-const r=document.getElementById('project-map'),q=s=>r.querySelector(s),all=s=>Array.from(r.querySelectorAll(s)),groups=all('details'),buttons=all('[data-p]')
-let selected
-function label(){q('header button').hidden=!groups.length;q('header button').textContent=groups.every(g=>g.open)?'Collapse all':'Expand all'}
-function show(k){
-selected=Object.hasOwn(data,k)?k:home
-const d=data[selected]
-buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.p===selected)))
-q('aside small').textContent=d.parent?'Parent · '+(data[d.parent]?.name||d.parent):'Root project'
-q('h2').textContent=d.name
-q('code').textContent=selected
-q('p').textContent=d.goal
-q('aside b').textContent=d.stacks.length===1?'1 stack':d.stacks.length+' stacks'
-q('aside div').replaceChildren(...d.stacks.map(([name,access])=>{const row=document.createElement('section'),status=document.createElement('small');status.textContent=access;row.append(name,document.createElement('br'),status);return row}))
-label()
+#project-map nav{padding:12px var(--pad);overflow:auto;max-height:27rem}
+#project-map ul{list-style:none;margin:0;padding:0}
+#project-map li{position:relative;display:flex;align-items:center;padding:3px 0}
+#project-map li ul{padding-left:32px;position:relative}
+#project-map li ul:before,#project-map li li:before,#project-map li li:after{
+  content:"";position:absolute;border-color:var(--edge);border-style:solid;border-width:0
 }
-buttons.forEach(b=>b.onclick=()=>{show(b.dataset.p)})
-q('header button').onclick=()=>{const open=!groups.every(g=>g.open);groups.forEach(g=>g.open=open);label()}
-all('summary').forEach(s=>s.onclick=()=>setTimeout(()=>{label()},0))
-show(home)
-})()
-</script>
+#project-map li ul:before{left:0;top:50%;width:16px;border-top-width:2px}
+#project-map li li:before{left:-16px;top:50%;width:16px;border-top-width:2px}
+#project-map li li:after{left:-16px;top:0;bottom:0;border-left-width:2px}
+#project-map li li:first-child:after{top:50%}
+#project-map li li:last-child:after{bottom:50%}
+#project-map nav button{padding:5px 9px;white-space:nowrap;border:1px solid var(--edge);color:var(--ink);background:var(--paper)}
+#project-map nav button:is(:hover,.ancestor){color:var(--leaf);background:var(--tint);border-color:var(--leaf)}
+#project-map nav button[aria-pressed=true]{background:var(--leaf);color:var(--paper);border-color:var(--leaf)}
+#project-map nav>ul>li+li{border-top:1px dashed var(--edge);margin-top:8px;padding-top:12px}
+#project-map aside{padding:12px var(--pad);border-top:1px solid var(--edge)}
+#project-map h2{font:600 16px system-ui;margin:4px 0}
+#project-map .path,#project-map summary{font-size:13px;color:var(--leaf)}
+#project-map aside p{margin:4px 0 10px}
+#project-map summary{cursor:pointer}
+#project-map section{display:flex;justify-content:space-between;gap:8px;padding-top:7px;font-size:13px}
+#project-map section small{flex:none}
+#project-map header button:disabled{opacity:.55;cursor:default}
+@container(max-width:520px){
+ #project-map li{display:block}
+ #project-map li ul{padding-left:22px}
+ #project-map li ul:before{display:none}
+ #project-map li li:before{top:18px;left:-12px;width:12px}
+ #project-map li li:after,#project-map li li:first-child:after{top:0;left:-12px}
+ #project-map li li:last-child:after{height:18px}
+}
+</style>
+<nav aria-label="Project map"><ul>@@TREE@@</ul></nav>
+<aside aria-live="polite">
+<div class="path"></div>
+<h2></h2>
+<p></p>
+<details><summary></summary><div class="stacks"></div></details>
+</aside>

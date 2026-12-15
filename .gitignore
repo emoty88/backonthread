@@ -18,3 +18,11 @@ backonthread-projects.json
 *.sqlite*
 *.pem
 *.key
+
+# Standalone local registration
+.agents/skills/collab-*
+.claude/skills/collab-*
+.agents/hooks.json
+.claude/settings.json
+.github/hooks/collab.json
+.codex/hooks.json

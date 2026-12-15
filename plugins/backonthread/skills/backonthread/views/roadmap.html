@@ -1,75 +1,22 @@
-<div id="road-preview" class="viz-dotted-background">
 <style>
-#road-preview{--ink:light-dark(#192d27,#edf6f0);--sub:light-dark(#54695f,#b2c1bb);--line:light-dark(#dce5e1,#394b44);--paper:light-dark(#fff,#19221f);--green:light-dark(#00684b,#83e4b9);--wash:light-dark(#e6f6ef,#233f35);--amber:light-dark(#945106,#f4be72);padding:16px 6px}
-#road-preview article{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:17px;max-width:660px;margin:auto;overflow:hidden;font:14px/1.5 system-ui}
-#road-preview header,#road-preview .row,#road-preview nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between}
-#road-preview header{padding:14px 18px;border-bottom:1px solid var(--line)}
-#road-preview button,#road-preview summary{font:inherit;color:inherit;cursor:pointer}
-#road-preview button{background:none;border:0;border-radius:8px;padding:6px 10px;font-size:13px}
-#road-preview button[aria-pressed=true]{background:var(--wash);color:var(--green);font-weight:600}
-#road-preview main{padding:18px}
-#road-preview h2{font:600 20px system-ui;margin:0}
-#road-preview small,#road-preview p{color:var(--sub);font-size:13px}
-#road-preview .track{display:flex;gap:4px;margin:12px 0 18px}
-#road-preview .track i{height:7px;flex:1;background:var(--line);border-radius:4px}
-#road-preview .track i.done{background:var(--green)}
+#road-preview .row,#road-preview nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between}
+#road-preview summary{font:inherit;color:inherit;cursor:pointer}
+#road-preview main{padding:var(--pad)}
+#road-preview h2{font:600 18px system-ui;margin:0}
+#road-preview small,#road-preview p{color:var(--muted-ink);font-size:13px}
+#road-preview .track{display:flex;gap:4px;margin:12px 0 var(--pad)}
+#road-preview .track i{height:7px;flex:1;background:var(--edge);border-radius:4px}
+#road-preview .track i.done{background:var(--leaf)}
 #road-preview .track i.active{background:var(--amber)}
-#road-preview details{border-top:1px solid var(--line)}
+#road-preview details{border-top:1px solid var(--edge)}
 #road-preview section>div,#road-preview summary{padding:10px 0;display:flex;align-items:center;gap:10px;list-style:none}
 #road-preview summary::-webkit-details-marker{display:none}
-#road-preview summary:after{content:'+';color:var(--sub)}
+#road-preview summary:after{content:'+';color:var(--muted-ink)}
 #road-preview details[open] summary:after{content:'−'}
-#road-preview section>div small,#road-preview summary small{margin-left:auto}
-#road-preview .done span,#road-preview .done small{color:var(--green)}
+#road-preview section small{margin-left:auto;flex:none;white-space:nowrap}
+#road-preview .done span,#road-preview .done small{color:var(--leaf)}
 #road-preview .active span,#road-preview .active small{color:var(--amber)}
 #road-preview section>div span,#road-preview summary span{width:18px;flex:none;text-align:center}
 #road-preview p{margin:0 0 14px 28px}
-#road-preview footer{padding:12px 18px;background:var(--wash);color:var(--green)}
-@media(pointer:coarse){#road-preview button,#road-preview summary{min-height:44px}}
 </style>
-<article aria-label="Roadmap preview">
-<header><div class="row"><i data-lucide="milestone" aria-hidden="true"></i><b>ROADMAP</b></div><nav><button>Current stack</button><button>Whole project</button></nav></header>
 <main aria-live="polite"><div class="row"><h2></h2><small></small></div><div class="track" aria-hidden="true"></div><section></section></main>
-<footer></footer>
-</article>
-</div>
-<script>
-(()=>{
-const root=document.getElementById('road-preview'),q=s=>root.querySelector(s),buttons=[...root.querySelectorAll('button')]
-const views=@@VIEWS@@
-let index=0
-const expanded=views.map(v=>v[2].flatMap((row,n)=>row[1]===1?[n]:[]))
-function draw(i){
-index=i
-buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
-const [title,next,items]=views[i]
-q('h2').textContent=title
-q('main small').textContent=items.filter(x=>!x[1]).length+' of '+items.length+' complete'
-q('footer').textContent=next
-if(!items.length){
- q('main small').textContent=''
- q('section').textContent=i?'No project milestones recorded.':'No checklist for this stack.'
- q('.track').replaceChildren()
- return
-}
-q('section').replaceChildren()
-q('.track').replaceChildren()
-items.forEach(([name,state,note],j)=>{
-const el=t=>document.createElement(t),d=el('details'),s=el('summary'),mark=el('span'),tag=el('small'),p=el('p'),bar=el('i')
-d.className=bar.className=['done','active','later'][state]
-mark.textContent=['✓','◉','○'][state]
-tag.textContent=['Done',i?'In progress':'In review','Planned'][state]
-p.textContent=note
-s.append(mark,name,tag)
-d.append(s,p)
-if(!note){const row=el("div");row.className=bar.className;row.append(mark,name,tag);q("section").append(row);q(".track").append(bar);return}
-d.open=expanded[i].includes(j)
-s.onclick=()=>setTimeout(()=>{expanded[i]=Array.from(q('section').children).flatMap((x,n)=>x.open?[n]:[])},0)
-q('section').append(d)
-q('.track').append(bar)
-})
-}
-buttons.forEach((b,i)=>b.onclick=()=>{draw(i)})
-draw(views[0][2].length ? 0 : 1)
-})()
-</script>

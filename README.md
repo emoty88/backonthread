@@ -5,7 +5,7 @@
 ## Choose a workflow
 
 - **For everyday use**, install the plugin below. It tracks nested tasks and gives you nine project views. The default setup stores progress locally and runs without a background service.
-- **For parallel work**, try the [two-chat walkthrough](collab/v1/README.md). The standalone `collab` CLI lets you branch, review changes and merge decisions across sessions. It uses a separate SQLite database. Plugin projects and CLI branches do not sync.
+- **For parallel work**, try the [two-chat walkthrough](collab/v1/README.md). The standalone `collab` CLI lets you branch, review changes and merge decisions across sessions. It uses a separate SQLite database. Plugin projects and CLI branches do not sync. See [shared workspaces and 18 shortcuts](INSTALL.md#shared-standalone-workspaces) for local multi-client setup.
 
 Moving from Tasktrail? [Back up and reconnect your project](docs/agents.md#reconnect-existing-projects) before setup.
 
@@ -13,7 +13,7 @@ Moving from Tasktrail? [Back up and reconnect your project](docs/agents.md#recon
 
 Open Codex, Claude Code, Google Antigravity or GitHub Copilot in your project and send this message.
 
-> Install BackOnThread v1.1.0 from https://github.com/emoty88/backonthread. Read INSTALL.md at tag v1.1.0, guide me through setup, then show me STATUS and ROADMAP.
+> Install BackOnThread v1.2.0 from https://github.com/emoty88/backonthread. Read INSTALL.md at tag v1.2.0, guide me through setup, then show me STATUS and ROADMAP.
 
 **Agents handling installation should follow [INSTALL.md](INSTALL.md).** Codex and Claude Code offer personal plugins. All four clients can use a project skill. Antigravity and GitHub Copilot share one copy in `.agents/skills/backonthread/`. [Release notes](CHANGELOG.md) · [Reconnect an existing project](docs/agents.md#reconnect-existing-projects)
 

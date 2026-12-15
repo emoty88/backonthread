@@ -1,4 +1,13 @@
-# BackOnThread v1.1.0
+# BackOnThread v1.2.0
+
+- Nine compact views share a consistent layout. STACK, STACK ALL and HISTORY share revision labels and timestamps. HELP includes expandable usage examples.
+- The standalone CLI can connect Codex, Claude Code, GitHub Copilot and Google Antigravity to one local SQLite registry. It includes 18 collab- shortcuts, incremental client setup, a dry run and installation diagnostics.
+- Both interfaces offer HTML, Markdown and JSON snapshots. Existing plugin projects keep their own store. Installing the standalone CLI does not import plugin history.
+- Cross-client tests use disposable sessions. Menu visibility and inline rendering depend on the client.
+
+See [installation options](INSTALL.md) before choosing a workflow.
+
+## BackOnThread v1.1.0
 
 - Use the [project skill](INSTALL.md) in Google Antigravity and GitHub Copilot. Both can share a local project with Codex and Claude Code.
 - Configure optional startup hooks for per-chat recovery and edit hooks for dashboard activity. The standalone CLI also accepts both clients’ startup events.

@@ -1,76 +1,18 @@
-<div id="artifact-preview" class="viz-dotted-background">
 <style>
-#artifact-preview{--ink:light-dark(#192d27,#edf6f0);--sub:light-dark(#54695f,#b2c1bb);--line:light-dark(#dce5e1,#394b44);--paper:light-dark(#fff,#19221f);--green:light-dark(#00684b,#83e4b9);--wash:light-dark(#e6f6ef,#233f35);padding:16px 5px;container-type:inline-size}
-#artifact-preview article{font:14px/1.5 system-ui;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:17px;max-width:690px;margin:auto;overflow:hidden}
-#artifact-preview header,#artifact-preview nav,#artifact-preview .row,#artifact-preview summary{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
-#artifact-preview header,#artifact-preview footer{padding:14px 18px;justify-content:space-between}
-#artifact-preview header{border-bottom:1px solid var(--line)}
+#artifact-preview nav,#artifact-preview .row,#artifact-preview summary{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 #artifact-preview nav{padding:14px 16px 2px;gap:5px}
-#artifact-preview button,#artifact-preview select{font:500 13px system-ui;color:inherit;cursor:pointer;border:none;background:transparent;padding:8px;border-radius:8px;text-align:left}
-#artifact-preview select{border:1px solid var(--line);background:var(--paper);max-width:100%}
-#artifact-preview button[aria-pressed=true]{background:var(--wash);color:var(--green)}
-#artifact-preview small,#artifact-preview footer{font-size:12px;color:var(--sub)}
-#artifact-preview main{padding:0 18px 12px}
+#artifact-preview small{font-size:12px;color:var(--muted-ink)}
+#artifact-preview main{padding:0 var(--pad) 12px}
 #artifact-preview h3{font:600 13px system-ui;margin:20px 0 8px;display:flex;justify-content:space-between}
-#artifact-preview details{border-top:1px solid var(--line)}
+#artifact-preview details{border-top:1px solid var(--edge)}
 #artifact-preview summary{cursor:pointer;list-style:none;padding:11px 0;flex-wrap:nowrap}
 #artifact-preview summary::-webkit-details-marker{display:none}
-#artifact-preview summary:after{content:'+';color:var(--sub)}
+#artifact-preview summary:after{content:'+';color:var(--muted-ink)}
 #artifact-preview details[open] summary:after{content:'−'}
 #artifact-preview code{font:500 13px ui-monospace,monospace;overflow-wrap:anywhere}
-#artifact-preview summary span{margin-left:auto;color:var(--green);font-size:12px}
-#artifact-preview aside{background:var(--wash);padding:10px 13px;border-radius:9px;overflow-wrap:anywhere;margin-bottom:12px}
+#artifact-preview summary span{margin-left:auto;color:var(--leaf);font-size:12px}
+#artifact-preview aside{background:var(--tint);padding:10px 13px;border-radius:9px;overflow-wrap:anywhere;margin-bottom:12px}
 #artifact-preview aside small{display:block;margin-top:5px}
-#artifact-preview footer{border-top:1px solid var(--line)}
-@media(pointer:coarse){#artifact-preview button,#artifact-preview summary,#artifact-preview select{min-height:44px}}
 </style>
-<article aria-label="Recorded artifacts">
-<header><div class="row"><i data-lucide="files" aria-hidden="true"></i><b>ARTIFACTS</b></div><select aria-label="Project"><option value="all">All projects</option></select></header>
 <nav aria-label="Artifact status"></nav>
 <main aria-live="polite"></main>
-<footer>Read-only · File presence checked · SHA-256 checked</footer>
-</article>
-</div>
-<script>
-(()=>{
-const {data,unavailable}=@@DATA@@
-const root=document.getElementById('artifact-preview'),q=s=>root.querySelector(s),pick=q('select')
-const statuses=['All','Delivered','Changed','Missing']
-if(unavailable.length)q('footer').append(' · Unavailable: '+unavailable.join(', '))
-const initial=Object.values(data)[0]?.[0]?.key
-let status='All',opened=new Set([initial].filter(Boolean))
-const add=(parent,tag,text)=>{const el=document.createElement(tag);if(text)el.textContent=text;parent.append(el);return el}
-for(const project of Object.keys(data))pick.append(new Option(project,project))
-function draw(){
-const entries=Object.entries(data).filter(([k])=>pick.value==='all'||pick.value===k)
-const items=entries.flatMap(x=>x[1])
-q('nav').replaceChildren()
-for(const label of statuses){
-const count=items.filter(a=>label==='All'||a.group===label).length
-const b=add(q('nav'),'button',label+' · '+count)
-b.setAttribute('aria-pressed',String(status===label))
-b.onclick=()=>{status=label;draw();q('nav [aria-pressed=true]').focus()}
-}
-const main=q('main')
-main.replaceChildren()
-for(const [project,rows] of entries){
-const list=rows.filter(a=>status==='All'||a.group===status)
-if(!list.length)continue
-add(add(main,'h3',project),'small',list.length+(list.length===1?' file':' files'))
-for(const a of list){
-const d=add(main,'details'),s=add(d,'summary')
-add(s,'code',a.path)
-add(s,'span',a.status)
-const panel=add(d,'aside',a.goal)
-add(panel,'small',[a.stack,a.kind,a.version||'No version recorded',a.group==='Delivered'?'File found':a.group].join(' · '))
-d.open=opened.has(a.key)
-s.onclick=()=>{if(d.open)opened.delete(a.key);else opened.add(a.key)}
-}
-}
-if(!main.children.length)add(main,'p',status==='Missing'?'No missing files in this selection.':'No matching artifacts recorded.')
-}
-pick.onchange=()=>{draw()}
-
-draw()
-})()
-</script>

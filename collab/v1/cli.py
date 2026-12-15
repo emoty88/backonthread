@@ -7,7 +7,7 @@ import sqlite3
 import sys
 from pathlib import Path
 
-from ..identity import chat_id, session_client
+from ..identity import chat_id, active_client
 from .api import PROPOSALS, run
 from .rehearsal import audit, backup, export, rehearse
 from .store import require, transaction
@@ -21,7 +21,7 @@ def parser(default_database=None):
     cli = argparse.ArgumentParser(
         prog="collab" if default_database else "collab v1",
         description="Collab 1.0 · work history",
-        epilog="Monitor settings are available through collab service and collab install.",
+        epilog="Use collab install, collab doctor, collab view COMMAND --format auto, or collab service.",
     )
     cli.add_argument(
         "--database",
@@ -183,7 +183,7 @@ def main(argv=None, *, default_database=None):
                     opts.get("name") or not any(k in opts for k in ("orphan", "start", "data")),
                     "Provide a new branch name",
                 )
-            client = session_client()
+            client = active_client()
             if client:
                 opts.setdefault("agent", client)
             result = run(path, chat_id(), op, project, **opts)

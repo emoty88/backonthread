@@ -36,8 +36,20 @@ def chat_id(platform=None, session=None):
     if session_client():
         return fingerprint('COLLAB_SESSION', os.environ['COLLAB_SESSION'])
     # Claude's documented variable supersedes the old manually supplied alias.
-    for name in ('CLAUDE_CODE_SESSION_ID', 'CODEX_THREAD_ID', 'CLAUDE_SESSION_ID', 'COLLAB_CHAT_ID'):
-        value = os.getenv(name, '').strip()
-        if value:
-            return fingerprint('CLAUDE_SESSION_ID' if name == 'CLAUDE_CODE_SESSION_ID' else name, value)
+    key, _ = native_identity()
+    if key:
+        namespace = 'CLAUDE_SESSION_ID' if key == 'CLAUDE_CODE_SESSION_ID' else key
+        return fingerprint(namespace, os.environ[key].strip())
     return None
+
+
+def native_identity():
+    for key, label in [('CLAUDE_CODE_SESSION_ID', 'claude'), ('CODEX_THREAD_ID', 'codex'),
+                       ('CLAUDE_SESSION_ID', 'claude'), ('COLLAB_CHAT_ID', 'local')]:
+        if os.getenv(key, '').strip():
+            return key, label
+    return None, None
+
+
+def active_client():
+    return session_client() or native_identity()[1]

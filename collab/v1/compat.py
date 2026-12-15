@@ -82,6 +82,7 @@ class View:
                         parent_frame_id=parent,
                         status="open",
                         goal=data["goal"],
+                        step=data.get("step"),
                         done_when=data["done"],
                         resume_at=data["next"],
                         result=data.get("result"),
@@ -95,6 +96,7 @@ class View:
             state["stacks"].append(
                 dict(
                     key=key,
+                    branch_name=b["name"],
                     id=sid,
                     project_id=1,
                     head_frame_id=head,
