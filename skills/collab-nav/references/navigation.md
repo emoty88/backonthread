@@ -8,7 +8,7 @@ Use the [Collab 1.0 command guide](../../../collab/v1/README.md) and the install
 |---|---|
 | STACK or RESUME | Read `status` for this chat and `branch` for the selected project. Use `inspect NAME` and `show NAME` for another branch. Inspect a reserved path from its active child. |
 | CLAIM | On a clear user selection, verify availability and use `switch NAME`. |
-| NEW | From authorized work create an independent root with `branch NAME --orphan --data -`. Supply goal, done and next. Switch only when requested. |
+| NEW | When unassigned, create and claim a root with `new NAME --data -`. Supply goal, done and next. From held work, `branch NAME --orphan --data -` leaves a separate root available without switching. |
 | CHECKPOINT | Use `commit -m MESSAGE --data -` and optionally `tag NAME`. |
 | CALL | Only on request, preserve the parent next action and use `switch -c NAME`. Save the child's objective, completion criteria and next action. |
 | RETURN | Verify a parent exists. Save outcomes and evidence. Only on request, use `switch -` to leave the work separate or preview `merge --back` to incorporate a reviewed result. |

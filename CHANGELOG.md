@@ -1,4 +1,12 @@
-# BackOnThread v1.2.0
+# BackOnThread v1.2.1
+
+- In an unassigned chat, ask for **NEW docs** to start an independent stack. The standalone CLI now supports `collab new docs` and `collab NEW docs`. Creation and ownership happen together, even when every other stack is held.
+- When another chat owns the work and you need to choose, the agent offers an independent stack for a different task, a handoff to continue the same task, waiting, or read-only discussion.
+- Existing owners and return points stay intact. If two chats request the same name, only one succeeds. The other stays unassigned.
+
+See the [standalone guide](collab/v1/README.md#start-independent-work) for examples.
+
+## BackOnThread v1.2.0
 
 - Nine compact views share a consistent layout. STACK, STACK ALL and HISTORY share revision labels and timestamps. HELP includes expandable usage examples.
 - The standalone CLI can connect Codex, Claude Code, GitHub Copilot and Google Antigravity to one local SQLite registry. It includes 18 collab- shortcuts, incremental client setup, a dry run and installation diagnostics.

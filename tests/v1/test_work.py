@@ -40,6 +40,51 @@ class Work(unittest.TestCase):
         c = self.edit("commit", "b", message="sessions", data=F["sessions"])["tip"]
         return b, c
 
+    def test_new_independent_root(self):
+        self.edit("switch", create="nested")
+        before = self.call("status")
+        opts = dict(name="design", data=F["sign_in"], operation="new-design")
+        result = self.call("new", "b", **opts)
+        self.assertEqual(result, self.call("new", "b", **opts))
+        self.assertEqual(result["current"], "design")
+        state = self.call("status", "b")
+        self.assertEqual(state["access"], "mine")
+        self.assertEqual(state["snapshot"], F["sign_in"])
+        self.assertEqual(state["parents"], [])
+        self.assertIsNone(state["origin"])
+        self.assertIsNone(self.call("show", ref="design")["p1"])
+        self.assertEqual(before, self.call("status"))
+        self.edit("switch", ref="-")
+        self.assertEqual(self.call("status")["tip"], self.a)
+
+    def test_new_rejects_conflicts_without_changes(self):
+        self.edit("switch", create="nested")
+        before = self.call("status")
+        unassigned = self.call("status", "b")
+        for actor, label, extra in [
+            ("b", "nested", {}), ("b", "main", {}), ("a", "different", {}),
+            ("b", "stale", {"expected": before["guard"]}),
+            ("b", "invalid", {"data": {}}),
+        ]:
+            with self.subTest(label=label), self.assertRaises(ValueError):
+                self.call("new", actor, name=label, **extra)
+            self.assertEqual(before, self.call("status"))
+            self.assertEqual(unassigned, self.call("status", "b"))
+
+    def test_new_concurrent_claim(self):
+        def attempt(actor):
+            try:
+                self.call("new", actor, name="design")
+                return True
+            except ValueError as error:
+                self.assertIn("already in use", str(error))
+                return False
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            self.assertEqual(sum(pool.map(attempt, ("b", "c"))), 1)
+        self.assertCountEqual([self.call("status", who)["access"] for who in ("b", "c")],
+                              ["mine", "unassigned"])
+
     def test_repeated_merge(self):
         b, c = self.split()
         m = self.accept(ref="sessions")["tip"]

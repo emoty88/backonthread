@@ -44,6 +44,19 @@ work A verify
 
 The example applies a known synthetic result. For real decisions, inspect the preview and its warnings before applying. Use the guard from the same status that informed your edits. Never automatically refresh it to force through a stale write. Pass `--operation <unique-id>` on mutations when a retry might be needed. Inspect `receipt <unique-id>` first after a timeout. Already processed requests return the original receipt.
 
+## Start independent work
+
+In an unassigned chat, say **NEW accessibility** or run `collab new accessibility`. The command creates and claims a root atomically. A name collision or an existing assignment leaves all stacks unchanged. For a different registered project, put `--project KEY` before `new`.
+
+The bare command uses the name as a provisional goal. To save the task details immediately, run
+
+```sh
+collab new accessibility --data '{"goal":"Review keyboard access","done":"All controls reachable","next":"Check tab order"}'
+collab status
+```
+
+From an assigned chat, use `branch NAME --orphan --data JSON` with your current guard to leave an independent stack available for someone else.
+
 ## Command reference
 
 Global options precede the subcommand. Set `--project KEY` explicitly when working outside a registered root or creating a project. The deepest registered root wins otherwise. `./bin/collab v1 --help` lists the surface. Use `--help` on a verb for exact options.
@@ -51,7 +64,7 @@ Global options precede the subcommand. Set `--project KEY` explicitly when worki
 | Task | Commands |
 |---|---|
 | Inspect | `projects --tree`, `branch --all`, `status`, `inspect NAME`, `show REF`, `log [REF]`, `diff LEFT [RIGHT]` |
-| Navigate | `switch NAME`, `branch NAME [--from REF]`, `branch NAME --orphan --data JSON`, `switch -c NAME`, `switch -` |
+| Navigate | `new NAME [--data JSON]`, `switch NAME`, `branch NAME [--from REF]`, `branch NAME --orphan --data JSON`, `switch -c NAME`, `switch -` |
 | Save | `commit -m MESSAGE --data JSON`, `tag NAME [REF]`, `archive NAME` |
 | Review | `merge NAME`, `merge --back`, `restore REF`, `revert REF`, `cherry-pick REF --fields decisions.expiry` |
 | Coordinate | `handoff NAME --expected GUARD_FROM_INSPECT` from an unassigned chat, `release` from the holder |

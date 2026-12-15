@@ -33,9 +33,9 @@ def parser(default_database=None):
     cli.add_argument("--project", help="Project key. Defaults to deepest matching root.")
     commands = cli.add_subparsers(dest="op", required=True)
 
-    def add(op, desc, write=False):
+    def add(op, desc, write=False, aliases=()):
         cmd = commands.add_parser(
-            op, help=desc, description=desc, argument_default=argparse.SUPPRESS
+            op, help=desc, description=desc, argument_default=argparse.SUPPRESS, aliases=aliases
         )
         if write:
             cmd.add_argument("--expected", help="Guard from status, or from inspect for handoff")
@@ -62,6 +62,10 @@ def parser(default_database=None):
     add("inspect", "Inspect ownership before handoff").add_argument("ref")
     add("receipt", "Check a previous operation ID").add_argument("ref")
     add("boot", "Read compact startup context").add_argument("--cwd", default=os.getcwd())
+    cmd = add("new", "Create and claim an independent stack from an unassigned chat", True, ("NEW",))
+    cmd.set_defaults(op="new")
+    cmd.add_argument("name")
+    cmd.add_argument("--data", type=load, help="Initial goal, done and next as JSON or - for stdin")
     cmd = add("branch", "List or create work branches", True)
     cmd.add_argument("name", nargs="?")
     cmd.add_argument("--all", action="store_true")

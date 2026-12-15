@@ -82,7 +82,7 @@
     [
       "NEW",
       "Start an independent line of work.",
-      "Create a new root stack for a separate objective. Release your current stack before switching.",
+      "An unassigned chat creates and claims a new root in one step. Existing stacks keep their owners and return points.",
       "Start a new stack for accessibility testing.",
       "Creates a stack"
     ],

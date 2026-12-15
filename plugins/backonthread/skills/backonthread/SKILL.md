@@ -1,11 +1,24 @@
 ---
 name: backonthread
-description: "Set up BackOnThread, track project milestones and deliverables, or recover work across conversations. Use for BackOnThread requests, project tracking in a .backonthread project, and explicit STACK, STACK ALL, TREE, ROADMAP, HISTORY, ARTIFACTS, COMPONENTS, STATUS, HELP, CHECKPOINT, CALL, RETURN, RESUME and HANDOFF commands in that context."
+description: "Set up BackOnThread, track project milestones and deliverables, or recover work across conversations. Use for BackOnThread requests, project tracking in a .backonthread project, and explicit STACK, STACK ALL, TREE, ROADMAP, HISTORY, ARTIFACTS, COMPONENTS, STATUS, HELP, NEW, CHECKPOINT, CALL, RETURN, RESUME and HANDOFF commands in that context."
 ---
 
 # BackOnThread
 
 You guide the conversation. Run the helper yourself. Show the user their project, current task, evidence and next action in plain language. Keep private data local.
+
+## Unassigned chat with occupied stacks
+
+When the user asks to work, this chat is unassigned, and another chat holds the relevant stack or all stacks are occupied, ask once how to proceed. Offer all four choices in this order unless the user has already chosen a route.
+
+1. Start a new independent stack in this chat. Recommend this for a different task.
+2. Request a handoff — recommended for continuing the same task in this chat. Explain that this transfers ownership and require explicit authorization.
+3. Wait in this chat for the existing stack to become available.
+4. Continue in discussion-only mode without claiming a stack or editing files.
+
+Keep focus and ownership unchanged until the user chooses. Skip this menu for explicit NEW or a clear request to start independent work, a selected available stack, and read-only questions or views. Never treat an unrelated available stack as a match.
+
+For an explicit NEW in an initialized project, use the bundled helper with `--stack KEY new GOAL DONE NEXT` as described in [actions](references/actions.md). Check the chosen key first. If it exists, ask for a different key. Verify the new stack with `--stack KEY resume`. Keep other stacks unchanged.
 
 ## Setup and context
 

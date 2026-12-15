@@ -54,6 +54,19 @@ class Portability(unittest.TestCase):
             return {'CODEX_THREAD_ID' if client=='codex' else 'CLAUDE_CODE_SESSION_ID':'synthetic-id'}
         return {'COLLAB_SESSION':re.search(r'COLLAB_SESSION=([a-z]+-[a-f0-9]{32}) ',out)[1]}
 
+    def test_new_stack_from_fresh_chat(self):
+        self.call('install', '--init', 'TEST', '--client', 'codex')
+        a = {'CODEX_THREAD_ID': 'first'}
+        b = {'CODEX_THREAD_ID': 'second'}
+        self.call('switch', 'main', env=a)
+        before = self.call('status', env=a)
+        self.assertIn('already in use', self.call('NEW', 'main', env=b, fail=True))
+        self.assertEqual(self.call('status', env=b)['access'], 'unassigned')
+        self.assertEqual(self.call('NEW', 'writing', env=b)['current'], 'writing')
+        self.assertEqual(self.call('status', env=b)['snapshot']['goal'], 'writing')
+        self.assertIn('already owns', self.call('new', 'extra', env=b, fail=True))
+        self.assertEqual(before, self.call('status', env=a))
+
     def test_install_and_transfer(self):
         install = ('install','--init','TEST','--client','codex')
         self.call(*install,'--dry-run')

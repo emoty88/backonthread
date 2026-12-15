@@ -28,7 +28,7 @@ from .store import (
 )
 
 PROPOSALS = {"merge", "cherry-pick", "revert", "restore"}
-MUTATIONS = {"init", "switch", "commit", "tag", "handoff", "release", "archive"}
+MUTATIONS = {"init", "new", "switch", "commit", "tag", "handoff", "release", "archive"}
 
 
 def guard(b):
@@ -68,6 +68,15 @@ def run(path, actor, op, project=None, **opts):
             "INSERT INTO receipts VALUES(?,?,?,?)", (operation, actor, fingerprint, dump(result))
         )
         return result
+
+
+def independent_root(db, key, label, initial, identity):
+    data = patch({}, initial)
+    require(not one(db, "SELECT 1 FROM branches WHERE project=? AND name=?",
+                    key, label, optional=True), "Branch name already in use")
+    dest = create_branch(db, key, label)
+    record(db, dest, data, data["goal"], "init", root=True, **identity)
+    return dest
 
 
 def dispatch(db, actor, op, project, opts):
@@ -187,6 +196,15 @@ def dispatch(db, actor, op, project, opts):
     if op == "inspect":
         dest = one(db, "SELECT * FROM branches WHERE project=? AND name=?", key, ref)
         return dict(public(dest, actor), guard=guard(dest))
+    if op == "new":
+        require(not b, "This chat already owns a stack. Release it explicitly before NEW.")
+        require(not opts.get("expected"), "Ownership changed. Read status before NEW.")
+        label = opts["name"]
+        initial = opts.get("data", dict(goal=label, done="To be defined",
+                                        next="Define the outcome and completion criteria"))
+        dest = independent_root(db, key, label, initial, identity)
+        enter(db, actor, dest)
+        return dict(created=label, entered=label)
     require(scoped, "Switch to a branch in this project first")
     if op in PROPOSALS and not opts.get("apply"):
         return apply_proposal(db, b, op, opts, identity)
@@ -206,9 +224,7 @@ def dispatch(db, actor, op, project, opts):
         label = opts["name"] if op == "branch" else opts["create"]
         if opts.get("orphan"):
             require(op == "branch" and not opts.get("start"), "Orphan needs an independent root")
-            dest = create_branch(db, key, label)
-            data = patch({}, opts["data"])
-            record(db, dest, data, data["goal"], "init", root=True, **identity)
+            dest = independent_root(db, key, label, opts["data"], identity)
         else:
             start = opts.get("start")
             cid = resolve(db, key, start) if start else b["tip"]
