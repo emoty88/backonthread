@@ -1,4 +1,6 @@
 ---
+metadata:
+  internal: "true"
 name: collab-park
 description: Pause a child task and return to its parent without merging. Use when the user invokes collab-park.
 ---

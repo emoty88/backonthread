@@ -1,4 +1,6 @@
 ---
+metadata:
+  internal: "true"
 name: collab-handoff
 description: Transfer a named Collab stack to this chat on explicit request. Use when the user invokes collab-handoff.
 ---

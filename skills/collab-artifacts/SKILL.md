@@ -1,4 +1,6 @@
 ---
+metadata:
+  internal: "true"
 name: collab-artifacts
 description: Inspect recorded deliverables and delivery status. Use when the user invokes collab-artifacts.
 ---

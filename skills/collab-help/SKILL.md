@@ -1,4 +1,6 @@
 ---
+metadata:
+  internal: "true"
 name: collab-help
 description: Browse Collab commands, usage examples and effects. Use when the user invokes collab-help.
 ---

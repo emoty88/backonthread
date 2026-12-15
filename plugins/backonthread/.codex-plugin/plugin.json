@@ -1,21 +1,33 @@
 {
   "name": "backonthread",
-  "version": "1.2.1",
-  "description": "Track projects, explore nine local views and resume nested tasks across agent conversations.",
+  "version": "1.3.0",
+  "description": "Save what you decided and why. Follow a side question, then bring the answer back to the task you paused.",
   "license": "MIT",
   "homepage": "https://github.com/emoty88/backonthread",
   "skills": "./skills/",
   "interface": {
     "displayName": "BackOnThread",
-    "shortDescription": "Track projects, explore nine local views and resume nested tasks across agent conversations.",
+    "shortDescription": "Never lose the thread across AI chats",
     "category": "Productivity",
     "defaultPrompt": [
-      "Set up BackOnThread for this project",
-      "Show my project roadmap",
-      "Resume my BackOnThread stack"
-    ]
+      "Help me set up BackOnThread for this project",
+      "Where did we stop and what comes next?",
+      "Save what we decided, why we chose it and the next step"
+    ],
+    "brandColor": "#003366",
+    "brandColorDark": "#FF8000",
+    "composerIcon": "./assets/icon.png",
+    "composerIconDark": "./assets/icon-dark.png",
+    "logo": "./assets/icon.png",
+    "logoDark": "./assets/icon-dark.png",
+    "developerName": "BackOnThread contributors",
+    "websiteURL": "https://github.com/emoty88/backonthread",
+    "privacyPolicyURL": "https://github.com/emoty88/backonthread/blob/main/PRIVACY.md",
+    "supportURL": "https://github.com/emoty88/backonthread/blob/main/SUPPORT.md",
+    "longDescription": "Work with AI the way you think. Save what you decided and why, follow a side question, then bring the answer back. Open the same project folder in another supported AI agent to see what comes next. Requires local Python 3.10+ on macOS or Linux."
   },
   "author": {
     "name": "BackOnThread contributors"
-  }
+  },
+  "requires_local_executor": true
 }

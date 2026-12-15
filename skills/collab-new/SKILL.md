@@ -1,4 +1,6 @@
 ---
+metadata:
+  internal: "true"
 name: collab-new
 description: Create an independent Collab stack for a separate objective. Use when the user invokes collab-new.
 ---

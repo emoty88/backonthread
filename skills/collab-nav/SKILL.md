@@ -1,4 +1,6 @@
 ---
+metadata:
+  internal: "true"
 name: collab-nav
 description: Navigate BackOnThread standalone project branches, graphs, queues and stacks in the shared local SQLite registry. Use for registered project startup without supplied context, for new stacks and chat handoffs, STACK, STACK ALL, TREE, ROADMAP, HISTORY, ARTIFACTS, COMPONENTS, STATUS, HELP, RESUME COLLAB or another registered key, CALL a child task, RETURN with findings, or project questions like "where are we" and "go one level up" in a stack context. Ignore programming call stacks, ordinary function calls, and unrelated resume writing.
 ---

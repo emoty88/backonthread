@@ -1,4 +1,6 @@
 ---
+metadata:
+  internal: "true"
 name: collab-checkpoint
 description: Save progress and the next action on the current Collab branch. Use when the user invokes collab-checkpoint.
 ---

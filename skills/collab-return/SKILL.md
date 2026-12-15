@@ -1,4 +1,6 @@
 ---
+metadata:
+  internal: "true"
 name: collab-return
 description: Finish a child task and return to its parent. Use when the user invokes collab-return.
 ---

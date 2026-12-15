@@ -1,7 +1,7 @@
 {
   "name": "backonthread",
-  "version": "1.2.1",
-  "description": "Track projects, explore nine local views and resume nested tasks across agent conversations.",
+  "version": "1.3.0",
+  "description": "Save what you decided and why. Follow a side question, then bring the answer back to the task you paused.",
   "license": "MIT",
   "homepage": "https://github.com/emoty88/backonthread",
   "author": {

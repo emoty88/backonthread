@@ -1,4 +1,6 @@
 ---
+metadata:
+  internal: "true"
 name: collab-call
 description: Start a requested child task and preserve the parent return point. Use when the user invokes collab-call.
 ---

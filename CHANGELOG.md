@@ -1,4 +1,15 @@
-# BackOnThread v1.2.1
+# BackOnThread v1.3.0
+
+**Work with AI the way you think.**
+
+- Install BackOnThread for one project with `npx skills add emoty88/backonthread`. The Skills CLI shows one skill by default. The standalone navigator and all 18 shortcuts remain available through the standalone installer.
+- Ask “BackOnThread, help me set up this project.” Use the installed skill or choose a personal plugin for Codex or Claude Code. Opening a saved view keeps your project unchanged.
+- Save what you decided and why, follow a side question and bring the answer back to the task you paused. Open the same project folder in a new chat to see what comes next.
+- Both plugin themes now use the BackOnThread logo. The plugin includes setup, privacy and support guides.
+
+See the [installation guide](INSTALL.md) for requirements and setup options.
+
+## BackOnThread v1.2.1
 
 - In an unassigned chat, ask for **NEW docs** to start an independent stack. The standalone CLI now supports `collab new docs` and `collab NEW docs`. Creation and ownership happen together, even when every other stack is held.
 - When another chat owns the work and you need to choose, the agent offers an independent stack for a different task, a handoff to continue the same task, waiting, or read-only discussion.

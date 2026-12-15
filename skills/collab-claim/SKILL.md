@@ -1,4 +1,6 @@
 ---
+metadata:
+  internal: "true"
 name: collab-claim
 description: Take an available Collab stack for this chat. Use when the user invokes collab-claim.
 ---

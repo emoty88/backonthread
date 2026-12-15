@@ -1,4 +1,6 @@
 ---
+metadata:
+  internal: "true"
 name: collab-tree
 description: Explore the project hierarchy and associated stacks. Use when the user invokes collab-tree.
 ---

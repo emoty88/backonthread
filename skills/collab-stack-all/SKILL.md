@@ -1,4 +1,6 @@
 ---
+metadata:
+  internal: "true"
 name: collab-stack-all
 description: Browse stacks across projects, including ownership and checkpoints. Use when the user invokes collab-stack-all.
 ---

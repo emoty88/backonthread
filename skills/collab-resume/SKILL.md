@@ -1,4 +1,6 @@
 ---
+metadata:
+  internal: "true"
 name: collab-resume
 description: Recover a saved task without taking ownership. Use when the user invokes collab-resume.
 ---

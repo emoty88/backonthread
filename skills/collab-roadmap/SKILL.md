@@ -1,4 +1,6 @@
 ---
+metadata:
+  internal: "true"
 name: collab-roadmap
 description: Review current stack progress and whole-project milestones. Use when the user invokes collab-roadmap.
 ---

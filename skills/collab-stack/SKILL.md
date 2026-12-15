@@ -1,4 +1,6 @@
 ---
+metadata:
+  internal: "true"
 name: collab-stack
 description: Inspect this chat’s stack and preview other stacks without switching. Use when the user invokes collab-stack.
 ---

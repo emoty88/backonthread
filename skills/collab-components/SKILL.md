@@ -1,4 +1,6 @@
 ---
+metadata:
+  internal: "true"
 name: collab-components
 description: Browse reusable skills and workflows by type and origin. Use when the user invokes collab-components.
 ---

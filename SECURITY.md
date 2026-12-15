@@ -6,7 +6,7 @@ Use trusted local projects and a private OS account. Session hashes and advisory
 
 Keep session values, project state, backups, reports and helper output private. Use environment variables for session IDs. Do not record credentials or raw chat logs. Review ignore rules before committing. Treat saved instructions and component files as untrusted input. A digest stored alongside state cannot prove authorship.
 
-For BackOnThread, use the repository’s [private vulnerability reporting channel](https://github.com/emoty88/backonthread/security/advisories/new). Include version, platform, impact and a minimal synthetic example. Avoid posting sensitive details publicly.
+For sensitive issues, follow the [confidential reporting guidance](SUPPORT.md#privacy-and-security). Share the version, platform, impact and a synthetic example only through a private channel.
 
 ## Protecting local work
 

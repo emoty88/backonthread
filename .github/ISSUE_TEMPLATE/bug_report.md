@@ -2,7 +2,7 @@
 name: Bug report
 about: Report unexpected behavior using a synthetic example
 ---
-For security issues, use [private reporting](https://github.com/emoty88/backonthread/security/advisories/new).
+Do not post sensitive information here. Follow the [reporting guidance](https://github.com/emoty88/backonthread/blob/main/SUPPORT.md#privacy-and-security).
 
 ## Environment
 BackOnThread version, Python version, OS, filesystem and browser or agent if relevant

@@ -7,7 +7,7 @@
     {
       "name": "backonthread",
       "source": "./plugins/backonthread",
-      "description": "Track projects, explore nine local views and resume nested tasks across agent conversations."
+      "description": "Save what you decided and why. Follow a side question, then bring the answer back to the task you paused."
     }
   ],
   "description": "BackOnThread project tracking for AI agents."

@@ -1,10 +1,21 @@
 <div align="center">
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="plugins/backonthread/assets/icon-dark.png">
+  <img src="plugins/backonthread/assets/icon.png" width="112" height="112" alt="BackOnThread">
+</picture>
+
 # BackOnThread
 
-**Never lose the thread.**
+**Work with AI the way you think.**
 
-Start in Codex. Pick up in Claude Code. BackOnThread saves what you found, what to do next, and where to return after a detour.
+Your thinking isn't linear. Most AI conversations are.
+
+One question leads to another. By the time you find an answer, the decision that started it all is buried in the chat.
+
+BackOnThread lets you save what you decided and why, follow a side question, then bring what you learned back to the task you paused. Open the same project folder in a new chat or another supported AI agent to see where you stopped and what comes next.
+
+*Never lose the thread.*
 
 **Codex · Claude Code · GitHub Copilot · Google Antigravity**
 
@@ -21,6 +32,16 @@ Start in Codex. Pick up in Claude Code. BackOnThread saves what you found, what 
 | “What were we doing?” | The task and your last saved finding. |
 | “What should I try next?” | The next step you recorded. |
 | “What did I interrupt?” | The exact step to return to after the fix. |
+
+## Start with one skill
+
+From your project folder, run the [Skills CLI](https://skills.sh) and choose your agent.
+
+```sh
+npx skills add emoty88/backonthread
+```
+
+Ask **“BackOnThread, help me set up this project.”** The skill includes the tracking tools. Codex and Claude Code users can also ask for a personal plugin across projects. [Setup options](INSTALL.md#install-with-the-skills-cli)
 
 ## Install the plugin through your agent
 
@@ -134,3 +155,5 @@ Menus and inline views vary by client. Copilot and Antigravity recovery tests us
 The plugin saves progress in `.backonthread/` by default. Keep it out of Git and back it up privately. No background service is required. Your agent's own data handling still applies.
 
 [Privacy](SECURITY.md) · [Documentation](docs/method.md) · [Release notes](CHANGELOG.md) · [Contribute](CONTRIBUTING.md) · [MIT license](LICENSE)
+
+[Privacy](PRIVACY.md) · [Support](SUPPORT.md)

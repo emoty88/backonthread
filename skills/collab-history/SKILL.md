@@ -1,4 +1,6 @@
 ---
+metadata:
+  internal: "true"
 name: collab-history
 description: Browse checkpoint revisions and return points by stack. Use when the user invokes collab-history.
 ---

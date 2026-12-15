@@ -1,4 +1,6 @@
 ---
+metadata:
+  internal: "true"
 name: collab-release
 description: Make this chat’s held Collab work available to others. Use when the user invokes collab-release.
 ---

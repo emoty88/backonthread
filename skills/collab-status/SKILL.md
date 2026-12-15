@@ -1,4 +1,6 @@
 ---
+metadata:
+  internal: "true"
 name: collab-status
 description: Show the current objective, progress, checkpoint and next action. Use when the user invokes collab-status.
 ---
