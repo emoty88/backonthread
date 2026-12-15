@@ -5,7 +5,7 @@ import subprocess
 import sys
 import tempfile
 
-MODES = ("STACK", "STACK ALL", "TREE", "ROADMAP", "HISTORY", "ARTIFACTS",
+MODES = ("REVIEW", "STACK", "STACK ALL", "TREE", "ROADMAP", "HISTORY", "ARTIFACTS",
          "COMPONENTS", "STATUS", "HELP")
 CLI = ([os.environ["TEST_BACKONTHREAD"]] if os.getenv("TEST_BACKONTHREAD") else
        [sys.executable, str(Path(__file__).resolve().parents[1] / "plugins/backonthread/skills/backonthread/scripts/backonthread.py")])

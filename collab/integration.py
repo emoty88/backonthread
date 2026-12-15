@@ -17,7 +17,7 @@ from .v1.api import run
 from .v1.store import locate, transaction, require
 
 FILES = {'codex': '.codex/hooks.json', 'claude': '.claude/settings.json', **clients.FILES}
-SKILLS = 'nav status stack stack-all tree roadmap history artifacts components help resume checkpoint call return park new claim handoff release'.split()
+SKILLS = 'nav status stack stack-all tree roadmap history artifacts components help resume checkpoint call return park new claim handoff release done reopen archive review graph'.split()
 
 
 def detected():
@@ -179,7 +179,7 @@ def main(root, action, argv):
         templates = [views/(mode+suffix) for mode in engine['MODES'].values()
                      for suffix in ('.html', '.js')]
         templates.extend(views/'shared'/filename for filename in
-                         ('theme.css','layout.html','header.html','footer.html','checkpoints.js','timeline-row.html'))
+                         ('theme.css','layout.html','header.html','footer.html','checkpoints.js','lifecycle.js','timeline-row.html'))
         result['missing'].extend(str(f) for f in templates if not f.is_file())
         if not pending:
             result['renderer'] = 'HELP smoke test passed' if 'collab-help' in engine['render']('help') else 'failed'

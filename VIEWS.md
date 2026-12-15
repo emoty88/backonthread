@@ -4,6 +4,7 @@ Ask for a view by name in the chat. Combine it with a project or stack for a spe
 
 | View | Try this |
 |---|---|
+| REVIEW | Check lifecycle, ownership and time since the last saved event. |
 | STACK | Expand checkpoint history and inspect a parent task. |
 | STACK ALL | Select another stack to compare its next step. |
 | TREE | Select a child project to see its purpose and stacks. |

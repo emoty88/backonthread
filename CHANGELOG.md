@@ -1,4 +1,12 @@
-# BackOnThread v1.4.1
+# BackOnThread v1.5.0
+
+- DONE saves the final result, releases a root or resumes the parent of a completed child. REOPEN recovers the saved work. ARCHIVE keeps history available outside everyday navigation.
+- STACK, STACK ALL, TREE and REVIEW default to unfinished work. Choose Completed, Archived or All to browse retained history. Filters never change ownership.
+- The plugin supports existing JSON and SQLite projects. The standalone CLI uses its own database and checks open child paths, queues and worker assignments before completion.
+
+Upgrade every client sharing a project before using the new commands. Older helpers may reject new history events. Keep a backup before switching versions.
+
+## BackOnThread v1.4.1
 
 The plugin checks ownership and permissions on its shared registry and backup destination. Conflicting chat identities require an explicit session source. The installation guide checks the exact release commit before registering or copying a plugin. Existing projects keep their data format and handoff rules.
 

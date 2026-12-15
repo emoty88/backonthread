@@ -156,3 +156,25 @@ class Workflow(unittest.TestCase):
         self.assertEqual(self.cli("resume")["path"][-1]["goal"], "Review")
         self.cli("verify", "guide.md")
         self.cli("return", "Done", "-r", "3")
+
+    def test_closed_stack_and_recovery(self):
+        self.cli("checkpoint", "Kept route", "Inspect bridge", "-r", "1")
+        self.cli("call", "Bridge", "Open", "Walk", "-r", "2")
+        result = self.cli("done", "Open per notice", "-r", "3")
+        self.assertEqual(result["checkpoint"]["note"], "Kept route")
+        child = result["completed"]
+        self.cli("archive", "-r", "4", stack=child)
+        self.cli("done", "Verified", "-r", "5")
+        self.assertEqual(self.cli("boot")["stacks"], [])
+        before = self.state.read_bytes()
+        self.cli("claim", "-r", "6", fail=True)
+        self.cli("reopen", "-r", "5", fail=True)
+        for name in ("STACK", "STACK ALL", "TREE", "REVIEW"):
+            data = json.loads(self.cli("view", name, "--format", "json"))["data"]
+            self.assertEqual(data["counts"], dict(active=0, completed=1, archived=1, all=2))
+            self.assertFalse(data["stacks"])
+        self.assertEqual(before, self.state.read_bytes())
+        self.cli("reopen", "-r", "6", session="B")
+        reopened = self.cli("reopen", "-r", "7", stack=child, session="B")
+        self.assertEqual(reopened["path"][0]["next"], "Inspect bridge")
+        self.assertEqual(reopened["checkpoint"]["note"], "Open per notice")

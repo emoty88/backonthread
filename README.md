@@ -124,7 +124,11 @@ These figures cover only the standalone startup summary. Task wording, hardware,
 | “What changed since yesterday?” | Saved decisions, findings, and completed tasks. |
 | “Which files did we deliver?” | Recorded files and whether they've changed or gone missing. |
 
-[Explore all nine views](VIEWS.md) · [Walk through your first project](GUIDE.md)
+Use **DONE** to finish the current task. Include the result, decisions, evidence and any remaining issues. A child returns you to its parent and gets a saved name such as `main@2`. Use **REOPEN main@2** to pick it up again. **RELEASE** leaves unfinished work available. **ARCHIVE** keeps inactive work out of normal navigation.
+
+STACK, STACK ALL, TREE and REVIEW show unfinished work first. Use the counted filters to find completed or archived work. Filters change only the preview.
+
+[Explore all ten views](VIEWS.md) · [Walk through your first project](GUIDE.md)
 
 ## Supported agents
 
@@ -140,7 +144,7 @@ Use the project skill to share work across agents in the same local folder. Code
 | GitHub Copilot | — | Yes | Yes |
 | Google Antigravity | — | Yes | Yes |
 
-For parallel work, the [standalone CLI](INSTALL.md#shared-standalone-workspaces) adds branching, merging, and 18 shortcuts. **It uses a separate SQLite database.** Plugin history doesn't sync to it.
+For parallel work, the [standalone CLI](INSTALL.md#shared-standalone-workspaces) adds branching, merging, and 23 shortcuts. **It uses a separate SQLite database.** Plugin history doesn't sync to it.
 
 </details>
 

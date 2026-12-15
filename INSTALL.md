@@ -4,7 +4,7 @@
 
 ## Verify the release before installation
 
-Obtain the full 40-character commit ID for v1.4.1 from an independently trusted release record, such as the approved [release notes](https://github.com/emoty88/backonthread/releases/tag/v1.4.1) or your organization's pin. Set `BACKONTHREAD_COMMIT` to that value. Never derive it from the downloaded checkout, a moving branch or the current tag target. Stop if the trusted ID is unavailable or differs. Review these commands before running them.
+Obtain the full 40-character commit ID for v1.5.0 from an independently trusted release record, such as the approved [release notes](https://github.com/emoty88/backonthread/releases/tag/v1.5.0) or your organization's pin. Set `BACKONTHREAD_COMMIT` to that value. Never derive it from the downloaded checkout, a moving branch or the current tag target. Stop if the trusted ID is unavailable or differs. Review these commands before running them.
 
 Choose a new stable absolute path outside the project under a private directory you own. Set `BACKONTHREAD_DIR` to that path. Keep the checkout in place for a local marketplace. Run this block in one shell, then use that shell for the selected install command. The checkout must remain unmodified until installation completes.
 
@@ -31,7 +31,7 @@ prepare_backonthread() (
     dir=$BACKONTHREAD_DIR
     umask 077
     mkdir "$dir" || exit 1
-    git clone --no-checkout --depth 1 --branch v1.4.1 https://github.com/emoty88/backonthread.git "$dir" || exit 1
+    git clone --no-checkout --depth 1 --branch v1.5.0 https://github.com/emoty88/backonthread.git "$dir" || exit 1
     test "$(git -C "$dir" rev-parse --verify HEAD)" = "$BACKONTHREAD_COMMIT" || exit 1
     git -C "$dir" checkout --quiet --detach "$BACKONTHREAD_COMMIT"
 )
@@ -46,13 +46,13 @@ After source verification run `verify_backonthread && npx skills add "$BACKONTHR
 
 Ask “BackOnThread, help me set up this project.” To use the personal plugin instead, ask “BackOnThread, install the personal plugin for this client.” Follow the [scope guide](plugins/backonthread/skills/backonthread/references/install.md). Installing the skill alone does not register a marketplace or initialize project state.
 
-The separate standalone CLI installer still provides its navigator and all 18 shortcuts. Install those together using [shared standalone workspaces](INSTALL.md#shared-standalone-workspaces).
+The separate standalone CLI installer still provides its navigator and all 23 shortcuts. Install those together using [shared standalone workspaces](INSTALL.md#shared-standalone-workspaces).
 
-## Install the published v1.4.1 through your agent
+## Install the published v1.5.0 through your agent
 
 Open your project in Codex, Claude Code, Google Antigravity or GitHub Copilot and paste this message.
 
-> Install BackOnThread v1.4.1 from https://github.com/emoty88/backonthread. Read INSTALL.md at tag v1.4.1, guide me through setup, then show me STATUS and ROADMAP.
+> Install BackOnThread v1.5.0 from https://github.com/emoty88/backonthread. Read INSTALL.md at tag v1.5.0, guide me through setup, then show me STATUS and ROADMAP.
 
 Your agent handles installation. You choose the scope and approve the project files. No Python package or wheel is required.
 
@@ -124,7 +124,7 @@ Refuse symlinked or conflicting destinations. Keep the references, templates, sc
 
 ## 4. Start using it now
 
-Confirm the personal plugin reports version 1.4.1 or the project skill matches the tagged source. If the version differs, explain the discrepancy before continuing. Locate the installed SKILL.md via the client installation result or the approved project path. Verify that the selected skill can render HELP without writing project data. If the client needs a reload, explain when it will discover the plugin. You can read the installed skill directly to continue setup in this conversation. Distinguish installation on disk from confirmed client discovery.
+Confirm the personal plugin reports version 1.5.0 or the project skill matches the tagged source. If the version differs, explain the discrepancy before continuing. Locate the installed SKILL.md via the client installation result or the approved project path. Verify that the selected skill can render HELP without writing project data. If the client needs a reload, explain when it will discover the plugin. You can read the installed skill directly to continue setup in this conversation. Distinguish installation on disk from confirmed client discovery.
 
 Follow [SKILL.md](plugins/backonthread/skills/backonthread/SKILL.md) and [interactive project setup](plugins/backonthread/skills/backonthread/references/setup.md). Ask the questions in chat, wait for the user's answers, and create only the approved files. End with a real STATUS and ROADMAP from the chosen project. Never replace this step with a list of commands for the user.
 
@@ -156,6 +156,6 @@ This initializes an unassigned main branch for the checkout. Keep its .collab di
 ~/.local/bin/collab view status --format markdown
 ```
 
-Omit --client to detect local apps, or choose codex, claude, copilot, antigravity or all. Review workspace settings, enable the approved startup hooks and start a new chat. The installer links the 18 shortcuts and navigator into .agents/skills or .claude/skills, leaving unrelated entries in place. Keep generated hooks and symlinks out of shared commits. Doctor checks local files and SQLite integrity. Live discovery and permission to run hooks depend on the host.
+Omit --client to detect local apps, or choose codex, claude, copilot, antigravity or all. Review workspace settings, enable the approved startup hooks and start a new chat. The installer links the 23 shortcuts and navigator into .agents/skills or .claude/skills, leaving unrelated entries in place. Keep generated hooks and symlinks out of shared commits. Doctor checks local files and SQLite integrity. Live discovery and permission to run hooks depend on the host.
 
 Use collab-status to inspect current work and collab-resume to preview another stack. Save a checkpoint before switching clients. Explicitly hand off a held branch to an unassigned chat with collab-handoff, or release and claim available work. Always verify the destination branch, revision and next action. A transfer invalidates the previous writer. See [navigation](skills/collab-nav/references/navigation.md) and [view formats](components/collab-view/README.md).

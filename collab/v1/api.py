@@ -3,7 +3,8 @@
 import json
 from pathlib import Path
 
-from . import queues
+from . import queues, lifecycle
+from .activity import review, touch
 from .history import apply_proposal, changes, history, resolve, show
 from .positions import boot, details, enter, pop, public, release
 from .store import (
@@ -28,7 +29,7 @@ from .store import (
 )
 
 PROPOSALS = {"merge", "cherry-pick", "revert", "restore"}
-MUTATIONS = {"init", "new", "switch", "commit", "tag", "handoff", "release", "archive"}
+MUTATIONS = {"done", "reopen", "init", "new", "switch", "commit", "tag", "handoff", "release", "archive"}
 
 
 def guard(b):
@@ -63,6 +64,13 @@ def run(path, actor, op, project=None, **opts):
         result["operation_id"] = operation
         b = current(db, actor)
         if b:
+            if op in ("switch", "handoff"):
+                touch(db, b["id"], "Handoff" if op == "handoff" else "Entered task")
+            elif op == "queue":
+                touch(db, b["id"], "Queue · " + opts["action"])
+            elif op == "commit" and ("lifecycle" in opts or "snooze_until" in opts):
+                touch(db, b["id"], "Checkpoint", state=opts.get("lifecycle"),
+                      snooze=opts.get("snooze_until"))
             result.update(current=b["name"], guard=guard(b), tip=b["tip"], revision=b["revision"])
         db.execute(
             "INSERT INTO receipts VALUES(?,?,?,?)", (operation, actor, fingerprint, dump(result))
@@ -129,7 +137,12 @@ def dispatch(db, actor, op, project, opts):
                 graph(db, r[0], actor, opts)
                 for r in db.execute("SELECT key FROM projects ORDER BY key")
             ]
-        return [public(r, actor) for r in db.execute("SELECT * FROM branches ORDER BY project,name")]
+        metadata = lifecycle.states(db)
+        return [dict(public(r, actor), lifecycle=lifecycle.lifecycle(r, metadata))
+                for r in db.execute("SELECT * FROM branches ORDER BY project,name")]
+    if op == "review":
+        scope = None if opts.get("all") else locate(db, project, opts.get("cwd"))["key"]
+        return review(db, actor, scope, visibility=opts.get("visibility", "active"))
     here = locate(db, project, opts.get("cwd"))
     key = here["key"]
     ref = opts.get("ref")
@@ -150,8 +163,9 @@ def dispatch(db, actor, op, project, opts):
     if op == "queue" and not opts.get("action"):
         return queues.listing(db, key, opts.get("name"))
     if op == "branch" and not opts.get("name"):
+        metadata = lifecycle.states(db)
         return [
-            public(r, actor)
+            dict(public(r, actor), lifecycle=lifecycle.lifecycle(r, metadata))
             for r in db.execute("SELECT * FROM branches WHERE project=? ORDER BY name", (key,))
         ]
     if op == "show" or (op == "status" and ref):
@@ -162,9 +176,10 @@ def dispatch(db, actor, op, project, opts):
             return dict(
                 project=key,
                 access="unassigned" if not b else "bound elsewhere",
-                branches=dispatch(db, actor, "branch", key, {}),
+                branches=[r for r in dispatch(db, actor, "branch", key, {})
+                          if r["lifecycle"] not in (*lifecycle.FINISHED, "archived")],
             )
-        return dict(details(db, b, actor), guard=guard(b))
+        return dict(details(db, b, actor), guard=guard(b), lifecycle=lifecycle.lifecycle(b, lifecycle.states(db)))
     if op == "log":
         head = {"tip": resolve(db, key, ref)} if ref else require(scoped, "Choose a branch")
         return history(db, head, opts.get("limit", 50), opts.get("before"))
@@ -193,9 +208,12 @@ def dispatch(db, actor, op, project, opts):
             raise ValueError("Ownership changed. Read status before switching.")
         enter(db, actor, dest, b, transfer=op == "handoff")
         return dict(entered=dest["name"])
-    if op == "inspect":
+    if op in ("inspect", "reopen"):
         dest = one(db, "SELECT * FROM branches WHERE project=? AND name=?", key, ref)
-        return dict(public(dest, actor), guard=guard(dest))
+        if op == "reopen":
+            return lifecycle.reopen(db, actor, dest, b, opts, guard)
+        return dict(public(dest, actor), guard=guard(dest), events=lifecycle.events(db, dest["id"]),
+                    lifecycle=lifecycle.lifecycle(dest, lifecycle.states(db)))
     if op == "new":
         require(not b, "This chat already owns a stack. Release it explicitly before NEW.")
         require(not opts.get("expected"), "Ownership changed. Read status before NEW.")
@@ -209,6 +227,8 @@ def dispatch(db, actor, op, project, opts):
     if op in PROPOSALS and not opts.get("apply"):
         return apply_proposal(db, b, op, opts, identity)
     require(opts.get("expected") == guard(b), "Stale or missing session guard. Read status.")
+    if op == "done":
+        return lifecycle.complete(db, actor, b, opts, identity)
     if op == "release":
         release(db, actor)
         return dict(released=b["name"])
@@ -235,10 +255,14 @@ def dispatch(db, actor, op, project, opts):
                 )
                 origin = named["id"] if named else show(db, cid)["branch"]
             dest = create_branch(db, key, label, origin, cid)
+            if op == "branch":
+                touch(db, dest["id"], "Created branch")
         if op == "switch":
             enter(db, actor, dest, b, nested=True)
         return dict(created=label, fork=dest["fork"])
     if op == "commit":
+        if opts.get("lifecycle") == "completed":
+            lifecycle.check_pending(db, b)
         data = patch(snapshot(db, b["tip"]), opts.get("data", {}))
         return dict(commit=record(db, b, data, opts["message"], "commit", **identity))
     if op == "tag":
@@ -253,19 +277,8 @@ def dispatch(db, actor, op, project, opts):
     if op == "archive":
         dest = one(db, "SELECT * FROM branches WHERE project=? AND name=?", key, ref)
         require(not dest["owner"] and ref != "main" and not dest["back"], "Cannot archive this branch")
-        require(
-            not one(
-                db,
-                """SELECT 1 FROM branches WHERE back=? UNION SELECT 1 FROM queues
-                    WHERE branch=? AND state!='done' UNION SELECT 1 FROM items WHERE worker=?
-                    AND state='running' """,
-                dest["id"],
-                dest["id"],
-                dest["id"],
-                optional=True,
-            ),
-            "Unfinished work",
-        )
+        lifecycle.check_pending(db, dest)
+        lifecycle.save_event(db, dest, "archive")
         db.execute("UPDATE branches SET archived=1 WHERE id=?", (dest["id"],))
         return dict(archived=ref)
     if op in PROPOSALS:

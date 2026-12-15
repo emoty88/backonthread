@@ -95,3 +95,21 @@ Use `graph` to inspect branches and commits without a server. The HTML export is
 - `--database NEW rehearse --source LEGACY_BACKUP` reads an explicit verified backup. This refers to older Collab SQLite databases only. The first registered key in each root becomes the project key and its stack maps to main. Validate that mapping before any promotion. Other stacks keep independent roots. `legacy` retains original records including parked work. Historical notes have unknown fields and separate recovery snapshots for the current paths.
 - `--database CANDIDATE backup --to NEW` and `--database BACKUP restore-db --to NEW` refuse existing destinations. `restore REF` is a separate operation on work history.
 - `--database CANDIDATE --project KEY export` emits project data without chat ownership or receipts. Local paths and project content remain private.
+
+## Completion and recovery
+
+CHECKPOINT records progress and keeps the reservation. RELEASE frees the held path. RETURN goes up one level. None completes the task. The legacy checkpoint flag `--lifecycle completed` still records a preference without releasing the holder. Use DONE for completion.
+
+1. Read `status`. Pass the active guard and a fresh operation ID to `done -m "Verified the layout" --data - --expected GUARD --operation ID`. Example input for a verified task follows.
+
+   ```json
+   {"decisions":{"layout":"Keep the narrow layout"},"evidence":{"browser":"Passed at 360px"},"blocker":null,"next":"Recheck after a theme change"}
+   ```
+
+2. The message supplies the result unless the patch supplies one. Include outstanding issues in blocker. Existing decisions, evidence and artifacts carry forward. Open return paths, unfinished queues (including draft and paused) and running worker assignments block DONE. An independent fork has no return obligation.
+3. Check `inspect NAME` for completed status, released ownership and the final tip. Check `status` for the immediate parent or an unassigned chat. A child records the old parent, revision and continuation before returning. Its results stay on the child. Use a reviewed merge to incorporate them separately.
+4. To resume, read `status` and `inspect NAME`. Pass the target guard to `reopen NAME --expected TARGET_GUARD --operation ID`. When already on its parent, include `--parent-expected STATUS_GUARD`. An unassigned chat reserves the available parent path. A closed parent must be reopened first. Resolve other ownership or unrelated focus explicitly. A new return uses the parent's current continuation. Verify with `status` and `log NAME`. REOPEN includes the recovered snapshot and latest 50 history entries. Page older history with `log NAME --before SEQ`.
+
+Main supports DONE and REOPEN. ARCHIVE retains its existing restrictions. From another held stack in the project use `archive NAME --expected GUARD --operation ID` for a released non-main branch without a return path or pending work. REOPEN also restores archived branches. Inspect and verify both operations. No records are deleted.
+
+Each write uses one SQLite transaction and an operation receipt. After a timeout check `receipt ID` and current status. The optional `lifecycle_events` table is created on the first DONE, REOPEN or ARCHIVE and included in project exports. Reads need no migration. Imported snapshots and original commits remain immutable. A past RETURN that already cleared a return path cannot be reconstructed from fork ancestry alone.

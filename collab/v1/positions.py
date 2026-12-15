@@ -53,7 +53,11 @@ def release(db, actor):
 
 def enter(db, actor, dest, old=None, nested=False, transfer=None):
     require(not dest["archived"], "Archived branch")
+    from .lifecycle import states
     chain = path(db, dest)
+    metadata = states(db)
+    require(all(not r["archived"] and metadata.get(r["id"]) != "completed" for r in chain),
+            "Use REOPEN for completed work")
     if transfer:
         require(
             not old and dest["active"] and dest["owner"] and dest["owner"] != actor,
@@ -142,11 +146,11 @@ def boot(db, actor, cwd, scope=None, *, metadata_only=False):
     if scope and scope != project:
         return ""
     b = current(db, actor)
+    info = dict(project=project)
     if metadata_only:
         if b and b["project"] == project:
             return dict(access="mine", revision=b["revision"])
         return dict(access="bound elsewhere" if b else "unassigned")
-    info = dict(project=project)
     if b and b["project"] == project:
         info.update(branch=b["name"], tip=b["tip"][:12], revision=b["revision"])
         info.update(json.loads(one(db, "SELECT summary FROM commits WHERE id=?", b["tip"])["summary"]))
@@ -169,12 +173,15 @@ def boot(db, actor, cwd, scope=None, *, metadata_only=False):
             info["inspect"] = "status"
     else:
         info["access"] = "bound elsewhere" if b else "unassigned"
+        from .lifecycle import FINISHED, states
+        metadata = states(db)
         options = many(
             db,
-            """SELECT name,owner IS NULL available FROM branches WHERE project=?
-                              AND archived=0 ORDER BY name LIMIT 6""",
+            """SELECT id,name,owner IS NULL available FROM branches WHERE project=?
+                              AND archived=0 ORDER BY name""",
             project,
         )
+        options = [r for r in options if metadata.get(r["id"]) not in FINISHED]
         info["branches"] = [
             [compact(r["name"], 26), "free" if r["available"] else "held"] for r in options[:5]
         ]

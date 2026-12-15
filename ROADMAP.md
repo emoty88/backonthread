@@ -1,5 +1,10 @@
 # BackOnThread roadmap
 
+## Stack lifecycle · v1.5.0
+
+- [x] Complete, archive and reopen saved work.
+- [x] Filter stack views by lifecycle and review activity on demand.
+
 ## Storage, identity and installation checks · v1.4.1
 
 - [x] Enforce private registry and backup permissions.

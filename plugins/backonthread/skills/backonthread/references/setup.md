@@ -39,3 +39,9 @@ Use [x] for completed work, [-] for current work and [ ] for planned work. The f
 ## Multiple projects
 
 For an additional independent effort in the same project, offer a named stack. For a separate project, repeat setup in its own folder. To show nested projects together, offer to add approved relative descendant directories to backonthread-projects.json in the parent, for example `["guide", "guide/maps"]`. Read and preserve existing valid entries, never auto-discover folders, and exclude this file from Git before adding private paths. Check TREE and STACK ALL. Use the child's root for its own status and timeline.
+
+## Stack lifecycle
+
+Use **DONE** to finish the current task. Include the result, decisions, evidence and any remaining issues. A child returns you to its parent and gets a saved name such as `main@2`. Use **REOPEN main@2** to pick it up again. **RELEASE** leaves unfinished work available. **ARCHIVE** keeps inactive work out of normal navigation.
+
+STACK, STACK ALL, TREE and REVIEW show unfinished work first. Use the counted filters to find completed or archived work. Filters change only the preview.

@@ -8,17 +8,29 @@
     [
       "STACK",
       "Where am I in the current task?",
-      "Preview the current path or another stack without switching."
+      "Preview the current path or another stack without switching. Filter by Active, Completed, Archived or All."
     ],
     [
       "STACK ALL",
       "Which stacks are available?",
-      "Compare stack owners, revisions and checkpoints across projects."
+      "Compare stack owners, revisions and checkpoints across projects. Filter by Active, Completed, Archived or All."
     ],
     [
       "TREE",
       "How are my projects related?",
-      "See how projects, subprojects and stacks fit together."
+      "See how projects, subprojects and stacks fit together. Filter by Active, Completed, Archived or All."
+    ],
+    [
+      "REVIEW",
+      "Which stacks need attention?",
+      "Check inactivity, ownership, blockers and suggested next steps. Reading a stack never resets its activity clock. Filter by Active, Completed, Archived or All.",
+      "Which tasks have we left unfinished?",
+      "Read-only view"
+    ],
+    [
+      "GRAPH",
+      "Where did the work branch or merge?",
+      "Follow the project’s branch lanes. Select a branch to inspect its latest commit or expand a row for its parents and saved details."
     ],
     [
       "ROADMAP",
@@ -46,7 +58,7 @@
       "RESUME",
       "Recover a saved task.",
       "Read the saved path, checkpoint and next action. Taking control of a stack held elsewhere requires an explicit handoff.",
-      "RESUME guide",
+      "RESUME docs",
       "Read-only lookup"
     ],
     [
@@ -65,7 +77,7 @@
     ],
     [
       "RETURN",
-      "Finish a side task and go up one level.",
+      "Go up one level without completing the child.",
       "Return to the parent task with results and any remaining issues.",
       "RETURN with findings. All rows fit at 360 px.",
       "Returns to parent"
@@ -76,6 +88,27 @@
       "Return to the parent and record where to pick up the unfinished work.",
       "RETURN and park this task. Resume at testing the narrow layout.",
       "Parks the child task"
+    ],
+    [
+      "DONE",
+      "Complete the current stack.",
+      "Save results, decisions, evidence and remaining issues. Release the stack and resume its parent if nested. No merge.",
+      "DONE",
+      "Completes and releases"
+    ],
+    [
+      "REOPEN",
+      "Resume completed or archived work.",
+      "Recover the same branch and checkpoint. A held parent or unrelated assignment blocks reopening.",
+      "REOPEN docs",
+      "Claims and resumes"
+    ],
+    [
+      "ARCHIVE",
+      "Keep historical work outside normal navigation.",
+      "Archive a released non-main stack with no open return path or unfinished queues. REOPEN restores it.",
+      "ARCHIVE docs",
+      "Retains history"
     ]
   ],
   "Stack ownership": [
@@ -90,21 +123,21 @@
       "CLAIM",
       "Take an available stack.",
       "Choose a saved stack that no other chat controls.",
-      "Claim guide for this chat.",
+      "Claim docs for this chat.",
       "Changes ownership"
     ],
     [
       "HANDOFF",
       "Move a stack from another chat.",
       "Explicitly transfer control while keeping the saved path and progress.",
-      "Hand off guide to this chat.",
+      "Hand off docs to this chat.",
       "Transfers ownership"
     ],
     [
       "RELEASE",
       "Leave the stack available for another chat.",
       "Make the stack available to another chat and keep its progress.",
-      "Release guide.",
+      "Release docs.",
       "Releases ownership"
     ]
   ]

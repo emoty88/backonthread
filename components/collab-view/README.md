@@ -44,3 +44,7 @@ python3 components/collab-view/render.py STATUS
 Keep the renderer and the templates together under components/collab-view. It uses the sibling collab-nav implementation and its registry. Python callers can supply a different navigation script via `render(mode, nav_path)` using mode `compact` (STACK), `tree` (STACK ALL), `projects` (TREE), `roadmap` (ROADMAP), `history` (HISTORY), `artifacts` (ARTIFACTS), `components` (COMPONENTS), `status` (STATUS) or `help` (HELP). Registry order identifies the first stack for a shared root. Other stacks appear alongside that project's children. Project parent and category fields drive grouping.
 
 The fragment includes checkpoint text for registered stacks. Keep snapshots private and outside Git. The component sends no network requests and writes no navigation records. Clients without inline rendering can present the same information in text.
+
+## Lifecycle
+
+Use Active, Completed, Archived or All on STACK, STACK ALL, TREE and REVIEW. Active includes paused and blocked work. GRAPH retains history. Keep HTML private because the embedded data includes other filters.

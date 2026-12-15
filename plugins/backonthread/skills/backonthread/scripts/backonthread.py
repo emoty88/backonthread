@@ -47,6 +47,40 @@ def check_path(path):
                     for k in ("goal", "done_when", "next")), "Invalid task")
 
 
+def frame_ids(stack):
+    """Use the original CALL revision as identity, including after a reopen."""
+    ids = []
+    for e in stack["history"]:
+        if e["action"] == "call":
+            ids.append(e["revision"])
+        elif e["action"] == "reopen" and "child" in e:
+            ids.append(e["call"])
+        elif e["action"] == "return" or (e["action"] == "done" and "child" in e):
+            ids.pop()
+    return ids
+
+
+def saved_tasks(stacks):
+    """Present closed children as named snapshots without moving their history."""
+    result = dict(stacks)
+    for key, stack in stacks.items():
+        for e in stack["history"]:
+            child = e.get("child")
+            if not child:
+                continue
+            require(child not in stacks, "Conflicting child name")
+            if e["action"] == "done":
+                result[child] = dict(owner=None, lifecycle="completed", parent=key,
+                    call=e["call"], parents=e["parents"], path=e["path"] + [e["completed"]],
+                    history=stack["history"][:e["revision"]], used=stack["used"],
+                    guard=len(stack["history"]))
+            elif e["action"] == "archive":
+                result[child]["lifecycle"] = "archived"
+            elif e["action"] == "reopen":
+                result.pop(child)
+    return result
+
+
 def validate(data):
     require(data["schema"] == 1 and isinstance(data["stacks"], dict)
             and data["stacks"], "Unsupported or empty project")
@@ -72,7 +106,9 @@ def validate(data):
                 require(action in ("init", "new") and len(path) == 1, "Missing initial task")
             elif action == "call":
                 require(path[:-1] == previous, "Invalid child path")
-            elif action == "return":
+            elif action == "reopen" and "child" in event:
+                require(path == previous + [event["restored"]], "Invalid restored path")
+            elif action == "return" or (action == "done" and "child" in event):
                 require(path == previous[:-1] and event["completed"] == previous[-1],
                         "Invalid return point")
             elif action == "checkpoint":
@@ -82,6 +118,9 @@ def validate(data):
                 require(action in FIELDS.keys() - READS - {"init", "new"} and path == previous,
                         "Unexpected navigation event")
             previous = path
+        require(stack.get("lifecycle", "active") in ("active", "paused", "blocked", "completed", "archived"),
+                "Unknown lifecycle")
+        require(not owner or stack.get("lifecycle") not in ("completed", "archived"), "Closed stack held")
         require(previous == stack["path"], "Checkpoint mismatch")
         for use in stack["used"]:
             require(data["components"][use["id"]]["version"] == use["version"],
@@ -131,9 +170,14 @@ def digest(root, name):
 def summary(stack, user):
     owner = stack["owner"]
     access = "available" if not owner else "mine" if owner == user else "other"
-    return dict(access=access, revision=len(stack["history"]), path=stack["path"],
-                checkpoint=next(e for e in reversed(stack["history"]) if e["action"] in
-                                ("init", "new", "call", "checkpoint", "return")),
+    return dict(access=access, revision=stack.get("guard", len(stack["history"])), path=stack["path"],
+                lifecycle=stack.get("lifecycle", "active"),
+                checkpoint=stack["history"][-1] if "parent" in stack else next(
+                    e for e in reversed(stack["history"])
+                    if len(e["path"]) == len(stack["path"]) and
+                    (e["action"] in ("init", "new", "call", "checkpoint", "return")
+                     or e["action"] == "done" and "child" not in e
+                     or e["action"] == "reopen" and "child" in e)),
                 used=stack["used"])
 
 
@@ -151,6 +195,8 @@ def startup(data, user):
             if len(json.dumps(result, ensure_ascii=False)) > 2600:
                 return dict(access="mine", revision=info["revision"], needs_resume=True, needs_list=True)
             return result
+        if info["lifecycle"] in ("completed", "archived"):
+            continue
         if len(options) < 10:
             item = dict(access=info["access"])
             if len(key) <= 80:
@@ -160,14 +206,16 @@ def startup(data, user):
             if info["access"] == "available":
                 item["goal"] = info["path"][-1]["goal"][:72]
             options.append(item)
-    return dict(access="unassigned", stacks=options, more=len(data["stacks"])-len(options))
+    return dict(access="unassigned", stacks=options, more=sum(
+        s.get("lifecycle") not in ("completed", "archived") for s in data["stacks"].values())-len(options))
 
 
 def navigate(a, root, data, user):
     stacks = data["stacks"]
     key, op = a.stack, a.command
+    tasks = saved_tasks(stacks)
     if op == "list":
-        return {k: summary(v, user) for k, v in stacks.items()}
+        return {k: summary(v, user) for k, v in tasks.items()}
     if op == "find":
         return {k: v for k, v in data["components"].items()
                 if a.query.casefold() in (k + " " + v["purpose"]).casefold()}
@@ -175,12 +223,19 @@ def navigate(a, root, data, user):
         require(digest(root, a.file) == data["artifacts"][a.file], "Digest mismatch")
         return {"verified": a.file}
     if op == "resume":
-        return summary(stacks[key], user)
+        return summary(tasks[key], user)
 
     require(user, "Provide --session or a stable session environment variable")
     note = ""
+    extra = {}
+    target = tasks.get(key, {})
+    if "parent" in target:
+        require(op in ("reopen", "archive"), "Use reopen for a completed child")
+        extra = dict(child=key, call=target["call"])
+        key = target["parent"]
     if op in ("init", "new"):
-        require(key not in stacks, "Stack exists")
+        require(key not in tasks and all(e.get("child") != key for stack in stacks.values()
+                                         for e in stack["history"]), "Stack exists")
         stacks[key] = dict(owner=user, path=[frame(a.goal, a.done, a.next)],
                            history=[], used=[])
         note = a.goal
@@ -188,7 +243,32 @@ def navigate(a, root, data, user):
     path = s["path"]
     if op not in ("init", "new"):
         require(a.revision == len(s["history"]), "Stale revision. Resume first.")
-        if op == "handoff":
+        state = target.get("lifecycle", "active")
+        if op == "reopen":
+            require(state in ("completed", "archived"), "Expected completed or archived work")
+            require(s["owner"] in (None, user), "Stack held by another session")
+            require(not any(other is not s and other["owner"] == user for other in stacks.values()),
+                    "Release unrelated work explicitly first")
+            if "child" in extra:
+                require(s.get("lifecycle") not in ("completed", "archived")
+                        and frame_ids(s) == target["parents"], "Resume the original parent first")
+                extra["restored"] = target["path"][-1].copy()
+                path.append(extra["restored"].copy())
+            else:
+                s["lifecycle"] = "active"
+            s["owner"] = user
+            note = summary(target, user)["checkpoint"]["note"]
+        elif op == "archive":
+            require(state != "archived", "Already archived")
+            if "child" in extra:
+                require(s["owner"] in (None, user), "Parent held by another session")
+            else:
+                require(key != "main" and not s["owner"] and len(path) == 1,
+                        "Archive a released non-main root without open children")
+                s["lifecycle"] = "archived"
+        elif state in ("completed", "archived"):
+            raise ValueError("Use reopen for closed work")
+        elif op == "handoff":
             require(s["owner"] and s["owner"] != user, "Expected another owner")
             s["owner"] = user
         elif op == "claim":
@@ -196,7 +276,20 @@ def navigate(a, root, data, user):
             s["owner"] = user
         else:
             require(s["owner"] == user, "Session does not control this stack")
-    if op == "release":
+    if op == "done":
+        note = a.result
+        if len(path) == 1:
+            s.update(owner=None, lifecycle="completed")
+        else:
+            ids = frame_ids(s)
+            call = ids.pop()
+            child = next((e["child"] for e in s["history"] if e.get("call") == call), None)
+            if not child:
+                child = f"{key}@{call}"
+                while child in tasks:
+                    child += "+"
+            extra.update(child=child, call=call, parents=ids, completed=path.pop())
+    elif op == "release":
         s["owner"] = None
     elif op == "checkpoint":
         note = a.summary
@@ -229,8 +322,14 @@ def navigate(a, root, data, user):
                  path=[item.copy() for item in path], timestamp=int(time.time()))
     if op == "return":
         event["completed"] = completed
+    event.update(extra)
     s["history"].append(event)
-    return summary(s, user)
+    result = summary(s, user)
+    if op == "done":
+        result.update(completed=extra.get("child", key), result=note)
+    if op == "reopen":
+        result.update(stack=key, history=stack_events(s))
+    return result
 
 
 READS = {"instructions", "resume", "list", "find", "verify"}
@@ -238,6 +337,7 @@ READS = {"instructions", "resume", "list", "find", "verify"}
 
 FIELDS = {
     "init": "goal done next", "new": "goal done next", "resume": "", "list": "",
+    "done": "result", "reopen": "", "archive": "",
     "checkpoint": "summary next", "call": "goal done next", "return": "result",
     "handoff": "", "release": "", "claim": "", "artifact": "file", "verify": "file",
     "register": "id file version purpose usage", "find": "", "use": "id",
@@ -351,7 +451,7 @@ def collect(root, selected, user, mode, lock, load_state, summary, digest):
             if folder is None:
                 raise ValueError
             data = read(folder, lock, load_state)
-            stacks = data["stacks"]
+            stacks = saved_tasks(data["stacks"])
             entry["goal"] = next(iter(stacks.values()))["path"][0]["goal"]
             if project == "." and selected is not None and selected not in stacks and mode in (
                     "STACK", "STACK ALL", "HISTORY", "STATUS", "ROADMAP"):
@@ -373,6 +473,7 @@ def collect(root, selected, user, mode, lock, load_state, summary, digest):
                 view = summary(stack, user)
                 access = {"mine": "This chat", "other": "Other chat",
                           "available": "Available"}[view["access"]]
+                entry.setdefault("states", {})[key] = view["lifecycle"]
                 entry["stacks"].append((key, access))
                 if mode == "TREE":
                     continue
@@ -386,7 +487,7 @@ def collect(root, selected, user, mode, lock, load_state, summary, digest):
                 events = stack_events(stack)
                 result["events"][label] = events
                 result["stacks"][label] = dict(
-                    project=project, title=path[-1]["goal"], access=access,
+                    project=project, lifecycle=view["lifecycle"], title=path[-1]["goal"], access=access,
                     path=" › ".join(item["goal"] for item in path), rev=view["revision"],
                     next=path[-1]["next"], name=f'r{point["revision"]} · {point["action"]}',
                     summary=point["note"], history=[f'{e["revision"]} · {e["summary"] or e["event"]}'
@@ -412,6 +513,7 @@ def collect(root, selected, user, mode, lock, load_state, summary, digest):
 
 
 MODES = {
+    "REVIEW": ("review", "Review activity, lifecycle and ownership"),
     "STACK": ("compact", "Inspect a saved path and next action"),
     "STACK ALL": ("tree", "Explore stacks by project"),
     "TREE": ("projects", "Preview project hierarchy and purpose"),
@@ -424,6 +526,8 @@ MODES = {
 }
 GOALS = dict(instructions="Show agent setup guidance", init="Initialize a project", new="Start an independent stack",
              resume="Read the saved position", list="List local stacks",
+             done="Save results, complete and release or return to the parent",
+             reopen="Recover completed or archived work", archive="Retain inactive work outside navigation",
              checkpoint="Save progress", call="Enter a child", **{"return": "Return findings"},
              release="Leave a stack available", claim="Control an available stack",
              handoff="Switch controller after approval", artifact="Record a file hash",
@@ -438,6 +542,8 @@ def guide(fields, reads):
         "init": "Set up BackOnThread for this project",
         "new": "Start an independent stack called docs for the user guide",
         "resume": "Resume the main stack", "list": "List the stacks in this project",
+        "done": "DONE Verified the examples. Kept the existing API. All tests passed. No open issues.",
+        "archive": "ARCHIVE docs", "reopen": "REOPEN docs",
         "checkpoint": "Checkpoint the approved draft. Next, verify the examples.",
         "call": "CALL Check the examples. Finish when each example runs.",
         "return": "RETURN All examples passed. Continue the release review.",
@@ -492,6 +598,8 @@ def component(file, **fields):
 
 # Root, command, icon, header controls and footer content. Only static markup here.
 VIEWS = {
+    'review': ('collab-review', 'REVIEW', 'activity',
+        '<select aria-label="Filter stacks"></select>', 'Read-only<span></span>'),
     'compact': ('stack-demo', 'STACK', 'layers',
         '<select id="stack-inspect" aria-label="Preview stack"></select>',
         '<span class="row"><i data-lucide="eye" aria-hidden="true"></i>Read-only snapshot · @@COUNT@@</span><button type="button">@@HOME@@</button>'),
@@ -533,6 +641,8 @@ def layout(mode, **slots):
                      header=header, footer=footer,
                      body=Fragment((HERE / (mode+'.html')).read_text()),
                      script=Fragment((HERE / (mode+'.js')).read_text()))
+    if mode in ('compact', 'tree', 'projects', 'review'):
+        slots['LIFECYCLE'] = Fragment((HERE / 'shared/lifecycle.js').read_text())
     if mode in ('compact', 'tree', 'history'):
         slots['CHECKPOINTS'] = Fragment((HERE / 'shared/checkpoints.js').read_text())
 
@@ -596,6 +706,8 @@ def markdown(mode, s, groups, scopes):
     def line(*values):
         text = " · ".join(str(v) for v in values if v)
         lines.append("- " + re.sub(r"([\\`*_{}\[\]<>|])", r"\\\1", " ".join(text.split())))
+    if "counts" in s:
+        line(*(k.title()+" "+str(v) for k,v in s["counts"].items()))
     if s["missing"]:
         line("Unavailable", *s["missing"])
     if mode == "HELP":
@@ -607,7 +719,7 @@ def markdown(mode, s, groups, scopes):
         for key, p in s["projects"].items():
             line(key, p["name"], "Parent " + (p["parent"] or "none"), p["goal"])
             for stack in p["stacks"]:
-                line(*stack)
+                line(*stack, p["states"][stack[0]])
     elif mode == "ROADMAP":
         for title, note, rows in scopes:
             line(title, note)
@@ -627,11 +739,11 @@ def markdown(mode, s, groups, scopes):
         if not s["home"]:
             line("No selection. Ask to preview a stack by name")
         for key, row in s["stacks"].items():
-            if mode != "STACK ALL" and s["home"] != key:
+            if mode not in ("STACK ALL", "REVIEW") and s["home"] != key:
                 if not s["home"]:
                     line(key, row["access"])
                 continue
-            line(key, row["access"], row["path"], row["name"], row["summary"])
+            line(key, row["access"], row["lifecycle"], row["path"], row["name"], row["summary"])
             line("Next", row["next"])
             if mode == "STATUS":
                 line(progress(s["queue"]))
@@ -666,6 +778,38 @@ def counts(s, directory):
     return label
 
 
+def filter_stacks(s, visibility):
+    states = [state for p in s["projects"].values() for state in p.get("states", {}).values()]
+    def matches(state, group):
+        return group == "all" or group == ("active" if state in ("paused", "blocked") else state)
+    s["counts"] = {group: sum(matches(state, group) for state in states)
+                   for group in ("active", "completed", "archived", "all")}
+    for p in s["projects"].values():
+        p["states"] = {k:v for k,v in p.get("states", {}).items() if matches(v, visibility)}
+        p["stacks"] = [row for row in p["stacks"] if row[0] in p["states"]]
+    s["stacks"] = {k:v for k,v in s["stacks"].items() if matches(v["lifecycle"], visibility)}
+    s["events"] = {k:v for k,v in s["events"].items() if k in s["stacks"]}
+    if s["home"] not in s["stacks"]:
+        s["home"] = None
+
+
+def review_snapshot(s):
+    now = datetime.now(timezone.utc)
+    rows = []
+    for key, item in s["stacks"].items():
+        last = s["events"][key][-1]["created_at"]
+        days = (now - datetime.fromisoformat(last)).days
+        state = item["lifecycle"]
+        attention = state == "blocked" or (state == "active" and days >= 7)
+        rows.append(dict(branch=key, project="Current project", lifecycle=state,
+            access={"This chat":"mine", "Other chat":"other", "Available":"available"}[item["access"]],
+            goal=item["title"], checkpoint=item["summary"], revision=item["rev"], next=item["next"],
+            last_activity=last, source="Saved event", activity="idle" if days >= 7 else "recent",
+            age=f"{days}d ago" if days > 0 else "Today", attention=attention,
+            suggestion="Review the saved next action." if attention else "No reminder."))
+    return dict(rows=rows, project="Current project", as_of=now.isoformat())
+
+
 def render(mode, s, fmt, fields, reads):
     if mode not in MODES:
         raise ValueError("Choose " + ", ".join(MODES))
@@ -686,7 +830,9 @@ def render(mode, s, fmt, fields, reads):
     def encoded(value):
         return Fragment(payload(value))
 
-    if mode == "TREE":
+    if mode == "REVIEW":
+        source = layout(template, DATA=encoded(review_snapshot(s)))
+    elif mode == "TREE":
         source = layout(template, DATA=encoded(dict(data=s["projects"], home=".")),
                         COUNT=counts(s, True), RESET="Current project", FOCUS="Current project",
                         TREE=Fragment(project_map(s["projects"])))
@@ -786,6 +932,7 @@ def arguments():
         commands.add_parser(name).add_argument("client", choices=hooks.CLIENTS)
     view = commands.add_parser("view", help="Read-only project visualization")
     view.add_argument("mode", nargs="+", help="View name, e.g. STACK ALL or HELP")
+    view.add_argument("--visibility", choices=("active","completed","archived","all"))
     view.add_argument("--format", choices=("html", "inline", "markdown", "json", "auto"), default="html")
     for name, fields in FIELDS.items():
         sub = commands.add_parser(name)
@@ -878,6 +1025,11 @@ def run(a):
         user = hashlib.sha256(a.session.encode()).hexdigest() if a.session.strip() else None
         snapshot = collect(a.root.resolve(), a.stack, user, mode, project_lock,
                            load_state, summary, digest)
+        if mode in ("STACK", "STACK ALL", "TREE", "REVIEW"):
+            if a.format in ("html", "inline"):
+                require(not a.visibility, "Use interactive filters in HTML")
+            else:
+                filter_stacks(snapshot, a.visibility or "active")
         return render(mode, snapshot, a.format, FIELDS, READS)
     if a.stack is None:
         a.stack = "main"

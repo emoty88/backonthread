@@ -38,7 +38,7 @@ def parser(default_database=None):
             op, help=desc, description=desc, argument_default=argparse.SUPPRESS, aliases=aliases
         )
         if write:
-            cmd.add_argument("--expected", help="Guard from status, or from inspect for handoff")
+            cmd.add_argument("--expected", help="Guard from status, or from inspect for handoff or reopen")
             cmd.add_argument(
                 "--operation", help="Stable retry ID. Reuse only for an identical request."
             )
@@ -59,6 +59,9 @@ def parser(default_database=None):
         ("show", "Inspect a commit, tag or branch"),
     ]:
         add(op, desc).add_argument("ref", nargs="?")
+    cmd = add("review", "Review stack activity without changing ownership")
+    cmd.add_argument("--visibility", choices=("active","completed","archived","all"))
+    cmd.add_argument("--all", action="store_true")
     add("inspect", "Inspect ownership before handoff").add_argument("ref")
     add("receipt", "Check a previous operation ID").add_argument("ref")
     add("boot", "Read compact startup context").add_argument("--cwd", default=os.getcwd())
@@ -77,12 +80,23 @@ def parser(default_database=None):
     target = cmd.add_mutually_exclusive_group(required=True)
     target.add_argument("ref", nargs="?")
     target.add_argument("-c", "--create")
+    cmd = add("done", "Checkpoint, complete and release the current stack", True, ("DONE",))
+    cmd.set_defaults(op="done")
+    cmd.add_argument("-m", "--message", required=True, help="Final result")
+    cmd.add_argument("--data", type=load, help="Final checkpoint patch or - for stdin")
+    cmd = add("reopen", "Restore and claim completed or archived work", True, ("REOPEN",))
+    cmd.set_defaults(op="reopen")
+    cmd.add_argument("ref")
+    cmd.add_argument("--parent-expected", help="Current parent guard from status")
     add("release", "Release the reserved path", True)
     add("handoff", "Explicitly transfer a path to this chat", True).add_argument("ref")
     add("archive", "Retain a completed inactive branch", True).add_argument("ref")
     cmd = add("commit", "Record progress", True)
     cmd.add_argument("-m", "--message", required=True)
     cmd.add_argument("--data", type=load, help="Snapshot patch as JSON or - for stdin")
+    from .activity import STATES
+    cmd.add_argument("--lifecycle", choices=STATES, help="Set the current stack's lifecycle")
+    cmd.add_argument("--snooze-until", help="Suppress reminders until an ISO timestamp with timezone, or off")
     cmd = add("tag", "Name a milestone", True)
     cmd.add_argument("name")
     cmd.add_argument("ref", nargs="?")

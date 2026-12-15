@@ -30,6 +30,8 @@
 }
 .collab-view header small {margin-left:auto}
 .collab-view :is(small,.context,footer,.progress-label) {font-size:13px;color:var(--muted-ink)}
+#collab-status .warning:empty {display:none}
+#collab-status .warning {color:var(--amber)}
 #collab-status main {padding:12px var(--pad) 7px}
 .collab-view .context {margin-bottom:6px}
 .collab-view p {margin:0}
@@ -100,3 +102,7 @@
 .collab-view .checkpoints.oldest-first li:last-child::before {background:var(--leaf)}
 .collab-view .checkpoints li + li {border-top:1px solid var(--edge)}
 .collab-view .checkpoints small {display:block;margin-top:2px;font-variant-numeric:tabular-nums}
+.collab-view .lifecycle{display:flex;flex-wrap:wrap;gap:4px;padding:8px var(--pad);border-bottom:1px solid var(--edge)}
+.collab-view .lifecycle button{padding:6px 9px;font-size:12px;color:var(--muted-ink);border-radius:8px}
+.collab-view .lifecycle button[aria-pressed=true]{background:var(--tint);color:var(--leaf);font-weight:600}
+.collab-view [hidden]{display:none!important}

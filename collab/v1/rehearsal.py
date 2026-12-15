@@ -94,6 +94,12 @@ def export(db, key):
             "attempts": "branch IN (SELECT id FROM branches WHERE project=?)",
         }.get(table, "project=?")
         data[table] = many(db, f"SELECT * FROM {table} WHERE {where}", key)
+    if one(db, "SELECT 1 FROM sqlite_master WHERE type='table' AND name='branch_activity'", optional=True):
+        data["branch_activity"] = many(db, """SELECT a.* FROM branch_activity a
+            JOIN branches b ON b.id=a.branch WHERE b.project=?""", key)
+    if db.execute("SELECT 1 FROM sqlite_master WHERE name='lifecycle_events'").fetchone():
+        data["lifecycle_events"] = many(db, """SELECT e.* FROM lifecycle_events e
+            JOIN branches b ON b.id=e.branch WHERE b.project=? ORDER BY e.seq""", key)
     for b in data["branches"]:
         for k in ("binding", "owner", "active"):
             b.pop(k)

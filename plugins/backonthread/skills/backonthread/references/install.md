@@ -18,7 +18,7 @@ Run the two list commands first. Reuse a matching installation. Skip marketplace
 
 ## Verify the release before installation
 
-Obtain the full 40-character commit ID for v1.4.1 from an independently trusted release record, such as the approved [release notes](https://github.com/emoty88/backonthread/releases/tag/v1.4.1) or your organization's pin. Set `BACKONTHREAD_COMMIT` to that value. Never derive it from the downloaded checkout, a moving branch or the current tag target. Stop if the trusted ID is unavailable or differs. Review these commands before running them.
+Obtain the full 40-character commit ID for v1.5.0 from an independently trusted release record, such as the approved [release notes](https://github.com/emoty88/backonthread/releases/tag/v1.5.0) or your organization's pin. Set `BACKONTHREAD_COMMIT` to that value. Never derive it from the downloaded checkout, a moving branch or the current tag target. Stop if the trusted ID is unavailable or differs. Review these commands before running them.
 
 Choose a new stable absolute path outside the project under a private directory you own. Set `BACKONTHREAD_DIR` to that path. Keep the checkout in place for a local marketplace. Run this block in one shell, then use that shell for the selected install command. The checkout must remain unmodified until installation completes.
 
@@ -45,7 +45,7 @@ prepare_backonthread() (
     dir=$BACKONTHREAD_DIR
     umask 077
     mkdir "$dir" || exit 1
-    git clone --no-checkout --depth 1 --branch v1.4.1 https://github.com/emoty88/backonthread.git "$dir" || exit 1
+    git clone --no-checkout --depth 1 --branch v1.5.0 https://github.com/emoty88/backonthread.git "$dir" || exit 1
     test "$(git -C "$dir" rev-parse --verify HEAD)" = "$BACKONTHREAD_COMMIT" || exit 1
     git -C "$dir" checkout --quiet --detach "$BACKONTHREAD_COMMIT"
 )
@@ -86,4 +86,4 @@ claude plugin list
 
 ## Verify and continue
 
-Confirm the plugin is enabled at version 1.4.1 and locate its installed skill through the client. From that copy run `view HELP --format markdown` in a disposable folder. Report any required client reload separately from successful installation. For an installation-only request, stop here. Otherwise return to the selected project and continue [interactive setup](setup.md) once. Reconnect existing projects without initialization. Never enable hooks, services or storage migrations as part of installation.
+Confirm the plugin is enabled at version 1.5.0 and locate its installed skill through the client. From that copy run `view HELP --format markdown` in a disposable folder. Report any required client reload separately from successful installation. For an installation-only request, stop here. Otherwise return to the selected project and continue [interactive setup](setup.md) once. Reconnect existing projects without initialization. Never enable hooks, services or storage migrations as part of installation.

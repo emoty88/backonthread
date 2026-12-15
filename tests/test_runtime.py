@@ -182,3 +182,21 @@ class Runtime(unittest.TestCase):
         self.assertEqual(self.run_cli('boot', session=github)['task']['next'], 'Verify route')
         self.assertEqual(boot('copilot', source='new', sessionId='another')[1]['access'], 'unassigned')
         self.assertNotIn(github, self.state.read_text())
+
+    def test_sqlite_nested_lifecycle(self):
+        run = self.run_cli
+        run("storage", "sqlite")
+        run("call", "Map", "Ready", "Walk", "-r", "1")
+        run("call", "Bridge", "Open", "Check", "-r", "2")
+        leaf = run("done", "Open", "-r", "3")["completed"]
+        parent = run("done", "Mapped", "-r", "4")["completed"]
+        self.assertEqual(run("boot")["task"]["next"], "Inspect map")
+        run("--stack", leaf, "reopen", "-r", "5", fail=True)
+        run("--stack", parent, "reopen", "-r", "5", session="another", fail=True)
+        run("--stack", parent, "reopen", "-r", "5")
+        reopened = run("--stack", leaf, "reopen", "-r", "6")
+        self.assertEqual(reopened["checkpoint"]["note"], "Open")
+        self.assertEqual(len(reopened["path"]), 3)
+        self.assertEqual(run("done", "Checked", "-r", "7")["completed"], leaf)
+        run("storage", "json")
+        self.assertEqual(run("--stack", leaf, "resume")["checkpoint"]["note"], "Checked")

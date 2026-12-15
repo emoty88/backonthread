@@ -151,3 +151,37 @@ class Portability(unittest.TestCase):
         self.assertFalse(self.link.exists())
         self.assertFalse(self.database.exists())
         self.assertFalse((self.root/'.codex/hooks.json').exists())
+
+    def test_lifecycle_views(self):
+        self.call('install','--init','TEST','--client','all')
+        chat = self.connect('copilot')
+        def call(*args, **opts):
+            return self.call(*args, env=chat, **opts)
+        parent = call('switch','main')
+        child = call('switch','-c','child','--expected',parent['guard'])
+        returned = call('DONE','-m','Verified','--expected',child['guard'])
+        self.assertEqual(returned['current'],'main')
+        other = call('branch','old','--expected',returned['guard'])
+        call('archive','old','--expected',other['guard'])
+        before = self.database.read_bytes()
+        for view in ('stack','stack-all','tree','review'):
+            for state in ('active','completed','archived','all'):
+                data = call('view',view,'--format','json','--visibility',state)['data']
+                self.assertEqual(data['counts'],dict(active=1,completed=1,archived=1,all=3))
+                if view == 'stack-all':
+                    self.assertEqual([r['lifecycle'] for r in data['stacks']],
+                                     ['active','completed','archived'] if state=='all' else [state])
+            if os.getenv('VIEW_BROWSER'):
+                page = call('view',view,'--format','html',raw=True)
+                script = Path(__file__).with_name('lifecycle_browser.js').read_text()
+                html = self.root / (view+'.html')
+                html.write_text('<meta charset="utf-8">'+page+'<script>'+script+'</script>')
+                result = subprocess.run([os.environ['VIEW_BROWSER'],'--headless','--disable-gpu',
+                    '--disable-background-networking','--no-first-run','--user-data-dir='+str(self.root/'profile'),
+                    '--dump-dom',html.as_uri()],capture_output=True,text=True,timeout=30,check=True)
+                self.assertIn('data-result="passed"',result.stdout,view)
+        self.assertEqual(before,self.database.read_bytes())
+        target = call('inspect','child')
+        result = call('REOPEN','child','--expected',target['guard'],'--parent-expected',returned['guard'])
+        self.assertEqual(result['recovery']['snapshot']['result'],'Verified')
+        self.assertEqual(call('status')['name'],'child')

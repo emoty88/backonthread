@@ -1,6 +1,6 @@
 ---
 name: backonthread
-description: "Save what you decided and why with BackOnThread. Follow a side question, bring the answer back and resume in another AI chat or supported agent in the same project folder. Set up project tracking or install the personal plugin. Use for BackOnThread requests, project tracking in a .backonthread project, and explicit STACK, STACK ALL, TREE, ROADMAP, HISTORY, ARTIFACTS, COMPONENTS, STATUS, HELP, NEW, CHECKPOINT, CALL, RETURN, RESUME and HANDOFF commands in that context."
+description: "Save what you decided and why with BackOnThread. Follow a side question, bring the answer back and resume in another AI chat or supported agent in the same project folder. Set up project tracking or install the personal plugin. Use for BackOnThread requests, project tracking in a .backonthread project, and explicit STACK, STACK ALL, TREE, ROADMAP, HISTORY, ARTIFACTS, COMPONENTS, STATUS, HELP, NEW, CHECKPOINT, DONE, REOPEN, ARCHIVE, REVIEW, CALL, RETURN, RESUME and HANDOFF commands in that context."
 ---
 
 # BackOnThread
@@ -55,9 +55,12 @@ Match full view requests case-insensitively, including STACK ALL. Run `view NAME
 | TREE / ROADMAP | Project hierarchy / milestones and stack queue |
 | HISTORY / STATUS | Timeline / current goal, progress and next action |
 | ARTIFACTS / COMPONENTS | File integrity / reusable components and origin |
+| REVIEW | Activity and ownership with counted lifecycle filters |
 | HELP | Searchable examples of what to ask in chat |
 
 ## Changing work
+
+Use [the action reference](references/actions.md) for explicit DONE, REOPEN or ARCHIVE requests. Read the target revision first. Include results, decisions, evidence and remaining issues in DONE. Report the returned child key and verify the parent or released root. On REOPEN verify the restored path, checkpoint and current ownership. A preview never authorizes a change.
 
 Follow [project tracking](references/tracking.md) when planning, working through milestones or recording evidence. Use [the operation reference](references/actions.md) for arguments. For every existing-stack write, resume first, verify access and use its latest top-level revision with `-r REV`. After the write resume again, check the result and report what changed. On error or conflict reread and stop before retrying. Respect independent stacks and file ownership.
 

@@ -1,6 +1,6 @@
 # Startup hooks and cross-project access
 
-Standard mode keeps schema 1 JSON in each project's private `.backonthread/` folder. A normal install or an update starts no service, adds no hooks and migrates no project. All nine views, checkpoints and handoffs work offline.
+Standard mode keeps schema 1 JSON in each project's private `.backonthread/` folder. A normal install or an update starts no service, adds no hooks and migrates no project. All ten views, checkpoints and handoffs work offline.
 
 Use the [helper convention](../SKILL.md). For a source checkout, the following shell function runs the same commands. Set PROJECT to an existing trusted project and run from the repository root.
 

@@ -145,5 +145,20 @@ class Views(unittest.TestCase):
                     page.set_content(run(self.root, "view", name, "--format", "inline"))
                     self.assertTrue(page.locator("article").is_visible())
                     self.assertFalse(errors)
+            self.assertEqual(self.files(), self.before)
+            run(self.root, "done", "Verified", "-r", "7")
+            run(self.root, "release", "-r", "1", session="peer", stack="lab")
+            run(self.root, "archive", "-r", "2", session="peer", stack="lab")
+            for mode in ("STACK", "STACK ALL", "TREE", "REVIEW"):
+                page.set_content(run(self.root, "view", mode))
+                for group in ("Completed", "Archived", "All", "Active"):
+                    button = page.locator(f'.lifecycle button[value="{group}"]')
+                    button.click()
+                    self.assertEqual(button.get_attribute("aria-pressed"), "true")
+                    if group in ("Completed", "Archived"):
+                        self.assertIn("· 1", button.inner_text())
+                        selector = {"STACK":"#stack-inspect", "STACK ALL":".meta",
+                                    "TREE":".stacks", "REVIEW":".items"}[mode]
+                        self.assertIn(group.lower(), page.locator(selector).text_content())
+                self.assertFalse(errors)
             browser.close()
-        self.assertEqual(self.files(), self.before)

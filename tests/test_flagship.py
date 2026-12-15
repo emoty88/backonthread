@@ -66,7 +66,7 @@ class Flagship(unittest.TestCase):
             group.append(path.parent)
         self.assertEqual(visible, [SKILL])
         self.assertIn(ROOT / "skills/collab-nav", internal)
-        self.assertEqual(len(internal), 19)
+        self.assertEqual(len(internal), 24)
 
     def test_bundled_install_guide(self):
         self.assertIn("references/install.md", (SKILL / "SKILL.md").read_text())

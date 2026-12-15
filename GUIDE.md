@@ -35,3 +35,9 @@ If each walking guide has its own folder and milestones, ask BackOnThread to set
 Ask “Record the approved route-v1.md as an artifact.” Later, **ARTIFACTS** will show if its contents have changed. Ask “Register review-v1.md as version 1 of the route review checklist. Use it to verify distances before approval.” Another stack in this project can now find it in **COMPONENTS** and ask to use it. Save revisions at new file paths with distinct component IDs.
 
 Read [the method](docs/method.md) for other ways to organize work.
+
+## Stack lifecycle
+
+Use **DONE** to finish the current task. Include the result, decisions, evidence and any remaining issues. A child returns you to its parent and gets a saved name such as `main@2`. Use **REOPEN main@2** to pick it up again. **RELEASE** leaves unfinished work available. **ARCHIVE** keeps inactive work out of normal navigation.
+
+STACK, STACK ALL, TREE and REVIEW show unfinished work first. Use the counted filters to find completed or archived work. Filters change only the preview.

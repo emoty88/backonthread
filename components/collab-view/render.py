@@ -21,7 +21,20 @@ def read_stack(nav, root, key):
     return nav['read_stack'](source, key)
 
 
+def activity_index(nav):
+    if 'live_store' not in nav or not (nav['ROOT'] / '.collab/collaboration.db').is_file():
+        return {}
+    from collab.live import is_v1
+    from collab.v1.api import run
+    db = nav['ROOT'] / '.collab/collaboration.db'
+    if not is_v1(db):
+        return {}
+    report = run(db, nav['chat_id'](), 'review', all=True, visibility='all')
+    return {(r['project'], r['branch']): r for r in report['rows']}
+
+
 def snapshot(nav, directory=None, timelines=None):
+    activity = activity_index(nav) if timelines is None else {}
     data, projects, roots = {}, {}, {}
     home = None
     for entry in nav['run']({'op': 'STACK'}):
@@ -47,11 +60,21 @@ def snapshot(nav, directory=None, timelines=None):
                              rev=stack['revision'], name=point.get('name'), summary=point['summary'],
                              next=path[-1]['resume_at'],
                              history=rows)
+            review = activity.get((project['key'], stack.get('branch_name')))
+            state = review['lifecycle'] if review else stack.get('status', 'active')
+            data[key]['lifecycle'] = state
+            if state == 'archived':
+                data[key]['access'] = 'Unassigned'
+            if review:
+                data[key]['activity'] = review['activity'] + ' · ' + review['age']
             roots[entry['root']] = root
             projects[key] = (project.get('parent'), project.get('category')) if root == key else (root, None)
             if directory is not None:
                 item = directory.setdefault(root, dict(name=title, parent=project.get('parent'),
                                                        goal=project.get('goal', ''), stacks=[]))
+                if review and review['attention']:
+                    item['attention'] = item.get('attention', 0) + 1
+                item.setdefault('states', {})[key] = state
                 item['stacks'].append((key, data[key]['access']))
             if entry['access'] == 'mine':
                 home = key
@@ -132,7 +155,7 @@ def tree(data, home, projects):
             label = label[:1].upper() + label[1:]
         elif nested:
             label = 'Main'
-        title = escape(f'{key} · {status}')
+        title = escape(f"{key} · {status} · {item.get('lifecycle', 'active')}")
         button = (f'<button data-k="{escape(key)}" class="{cls}" title="{title}" '
                   f'aria-label="{title}"><span>{escape(label)}</span></button>')
         if not nested:
@@ -181,6 +204,12 @@ def component(file, **fields):
 
 # Root, command, icon, header controls and footer content. Only static markup here.
 VIEWS = {
+    'review': ('collab-review', 'REVIEW', 'clipboard-list',
+        '<select aria-label="Filter stacks"></select>',
+        'Read-only · No automatic changes<span></span>'),
+    'graph': ('collab-work', 'GRAPH', 'git-branch',
+        '<select aria-label="Project"></select>',
+        'Read-only · Branch history<span></span>'),
     'compact': ('stack-demo', 'STACK', 'layers',
         '<select id="stack-inspect" aria-label="Preview stack"></select>',
         '<span class="row"><i data-lucide="eye" aria-hidden="true"></i>Read-only snapshot · @@COUNT@@</span><button type="button">@@HOME@@</button>'),
@@ -222,6 +251,8 @@ def layout(mode, **slots):
                      header=header, footer=footer,
                      body=Fragment((HERE / (mode+'.html')).read_text()),
                      script=Fragment((HERE / (mode+'.js')).read_text()))
+    if mode in ('compact', 'tree', 'projects', 'review'):
+        slots['LIFECYCLE'] = Fragment((HERE / 'shared/lifecycle.js').read_text())
     if mode in ('compact', 'tree', 'history'):
         slots['CHECKPOINTS'] = Fragment((HERE / 'shared/checkpoints.js').read_text())
 
@@ -285,7 +316,7 @@ def status_view(data):
     if metadata:
         content += f'<p>{escape(metadata)}</p>'
     return layout('status', PROJECT=data['project'], REVISION=data['revision'],
-                  BRANCH=data['branch'], EVENTS=events,
+                  BRANCH=data['branch'], EVENTS=events, WARNING=data.get('warning', ''),
                   PROGRESS=checklist(data['checklist']), DETAILS=Fragment(content),
                   LABEL='Goal and checkpoint details' if goal != step else 'Checkpoint details')
 
@@ -304,7 +335,11 @@ def scoped_view(nav, mode):
     if mode == 'status':
         if queue:
             title = queue.read_text().partition('\n')[0].partition(' · ')[2] or title
-        return status_data(view, title, rows)
+        result = status_data(view, title, rows)
+        review = activity_index(nav).get((project['key'], result['branch']))
+        if review and review['attention']:
+            result['warning'] = review['activity'].title() + ' · ' + review['suggestion']
+        return result
     upcoming = next((r[0] for r in rows if r[1] == 2), None)
     next_step = 'Next up · '+upcoming if upcoming else view['path'][-1]['resume_at']
     whole = milestones(root / 'ROADMAP.md')
@@ -344,7 +379,21 @@ def artifacts(nav):
     return dict(data=data, unavailable=unavailable)
 
 
-def view_data(mode, nav_path=NAV):
+def graph_view(model):
+    projects = model if isinstance(model, list) else [model]
+    payload = json.dumps(dict(projects=projects), ensure_ascii=True).replace('<', r'\u003c')
+    return layout('graph', GRAPH=Fragment(payload))
+
+
+def view_data(mode, nav_path=NAV, *, all_projects=False):
+    if mode == 'review':
+        nav = runpy.run_path(str(nav_path))
+        from collab.v1.api import run
+        return run(nav['ROOT'] / '.collab/collaboration.db', nav['chat_id'](), 'review', all=all_projects, visibility='all')
+    if mode == 'graph':
+        nav = runpy.run_path(str(nav_path))
+        from collab.v1.api import run
+        return run(nav['ROOT'] / '.collab/collaboration.db', nav['chat_id'](), 'graph')
     if mode == 'help':
         return json.loads((HERE / 'help.json').read_text())
     if mode == 'components':
@@ -374,13 +423,15 @@ def view_data(mode, nav_path=NAV):
     return dict(data=data, home=home, projects=projects, count=count)
 
 
-def render(mode, nav_path=NAV):
-    model = view_data(mode, nav_path)
+def render(mode, nav_path=NAV, *, all_projects=False):
+    model = view_data(mode, nav_path, all_projects=all_projects)
+    if mode == 'graph':
+        return graph_view(model)
     def encode(value):
         return Fragment(json.dumps(value, ensure_ascii=True).replace('<', r'\u003c'))
     if mode == 'help':
         return layout(mode, GROUPS=encode(list(model.values())))
-    if mode in ('components', 'history', 'artifacts'):
+    if mode in ('components', 'history', 'artifacts', 'review'):
         return layout(mode, DATA=encode(model))
     if 'message' in model:
         return '<p>' + escape(model['message']) + '</p>'
@@ -408,7 +459,7 @@ def render(mode, nav_path=NAV):
     return layout(mode, **values)
 
 
-MODES = {'STACK': 'compact', 'STACK ALL': 'tree', 'TREE': 'projects', 'ROADMAP': 'roadmap',
+MODES = {'REVIEW': 'review', 'GRAPH': 'graph', 'STACK': 'compact', 'STACK ALL': 'tree', 'TREE': 'projects', 'ROADMAP': 'roadmap',
              'HISTORY': 'history', 'ARTIFACTS': 'artifacts', 'COMPONENTS': 'components',
              'STATUS': 'status', 'HELP': 'help'}
 
