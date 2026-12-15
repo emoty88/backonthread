@@ -1,64 +1,136 @@
+<div align="center">
+
 # BackOnThread
 
-**Never lose the thread.** Save what you decided, the evidence behind it and the next step. Open a fresh conversation in Codex, Claude Code, Google Antigravity or GitHub Copilot and pick up where you left off.
+**Never lose the thread.**
 
-## Choose a workflow
+Start in Codex. Pick up in Claude Code. BackOnThread saves what you found, what to do next, and where to return after a detour.
 
-- **For everyday use**, install the plugin below. It tracks nested tasks and gives you nine project views. The default setup stores progress locally and runs without a background service.
-- **For parallel work**, try the [two-chat walkthrough](collab/v1/README.md). The standalone `collab` CLI lets you branch, review changes and merge decisions across sessions. It uses a separate SQLite database. Plugin projects and CLI branches do not sync. See [shared workspaces and 18 shortcuts](INSTALL.md#shared-standalone-workspaces) for local multi-client setup.
+**Codex · Claude Code · GitHub Copilot · Google Antigravity**
 
-Moving from Tasktrail? [Back up and reconnect your project](docs/agents.md#reconnect-existing-projects) before setup.
+[Get started](README.md#install-the-plugin-through-your-agent) · [Try the demo](README.md#try-the-demo) · [Token usage](README.md#startup-token-usage) · [Setup options](README.md#supported-agents)
+
+</div>
+
+![A checkout test uncovers a duplicate charge. A fresh chat recovers the next fix, then returns to order confirmation.](docs/checkout/demo.gif)
+
+## Why BackOnThread?
+
+| When you open a fresh chat… | BackOnThread can show you… |
+| --- | --- |
+| “What were we doing?” | The task and your last saved finding. |
+| “What should I try next?” | The next step you recorded. |
+| “What did I interrupt?” | The exact step to return to after the fix. |
 
 ## Install the plugin through your agent
 
-Open Codex, Claude Code, Google Antigravity or GitHub Copilot in your project and send this message.
+Open your project and paste this into your chat.
 
-> Install BackOnThread v1.2.0 from https://github.com/emoty88/backonthread. Read INSTALL.md at tag v1.2.0, guide me through setup, then show me STATUS and ROADMAP.
+```text
+Help me install BackOnThread from https://github.com/emoty88/backonthread
+and set up a practice project.
+```
 
-**Agents handling installation should follow [INSTALL.md](INSTALL.md).** Codex and Claude Code offer personal plugins. All four clients can use a project skill. Antigravity and GitHub Copilot share one copy in `.agents/skills/backonthread/`. [Release notes](CHANGELOG.md) · [Reconnect an existing project](docs/agents.md#reconnect-existing-projects)
+[Installation guide](INSTALL.md)
 
-Your agent asks which project to track, what you want to accomplish, and how you'll know it's done. It shows you the proposed files before making changes. You can start with a practice project, bring an existing project, or reconnect one you've already tracked.
+## Try the demo
 
-The plugin uses a bundled Python helper for saving state and rendering views. You need Git and Python 3.10 or newer with SQLite support on Linux or macOS. Your agent checks these for you. There is no separate package to install or server to run.
+You're testing checkout when a customer gets charged twice. Open each message to see what the agent can recover. No installation needed.
 
-## What working together looks like
+<details>
+<summary><strong>1 · Codex</strong> — “Let’s pause checkout and figure out why the payment went through twice.”</summary>
 
-Imagine you're writing a neighborhood walking guide. Halfway through, someone asks if a footbridge is still open.
+The agent saves your place in checkout and opens a side task. After reproducing the bug, you tell it what to remember.
 
-| You say | What the agent does |
-|---|---|
-| “Plan the first walk. We'll finish when a reviewer can follow it.” | Records the goal, completion test and next step on the project roadmap. |
-| “CALL Check the footbridge before we finish the route.” | Opens a child task and saves where to return. |
-| “CHECKPOINT The map shows a closure. Next, check the city notice.” | Saves the finding and next action for another day. |
-| “Where did we stop?” | Recovers the path and checkpoint, even from a fresh chat. |
-| “RETURN The bridge is open on weekends. Add that constraint.” | Records the answer and brings you back to the guide. |
+> The retry sent a second charge. Please save that. Next time, let's try reusing the same payment key.
 
-A **stack** is one line of work with its nested tasks. You can keep separate stacks for writing and research, or track several projects together. Another conversation can inspect a stack without taking it over. You decide when to hand it off.
+![The checkout task and payment investigation together](docs/checkout/stack.png)
 
-![STACK ALL showing two projects and three independent stacks](docs/stack.png)
+</details>
 
-## Ask for a view
+<details>
+<summary><strong>2 · Claude Code</strong> — “Where did we leave off with checkout?”</summary>
 
-Type a command in chat or ask in your own words. If your agent needs context, say “BackOnThread, show me HISTORY.”
+Open the same local project with BackOnThread installed in both agents. A fresh chat can preview the saved work.
 
-| Ask for | What you can see |
-|---|---|
-| **STATUS** | Current goal, checklist progress and next action |
-| **STACK** | How you got to the current task and where you'll return |
-| **STACK ALL** | Independent lines of work across projects |
-| **TREE** | Parent projects and their subprojects |
-| **ROADMAP** | Project milestones and the current stack's checklist |
-| **HISTORY** | Past decisions, checkpoints and completed tasks |
-| **ARTIFACTS** | Deliverables and which files have changed or gone missing |
-| **COMPONENTS** | Reusable files, their versions and where they came from |
-| **HELP** | Searchable examples of what to ask |
+> We paused order confirmation to investigate a duplicate charge. The retry sent a second payment. Next, try reusing the payment key.
 
-![ROADMAP with completed, active and planned work](docs/roadmap.png)
+![A fresh chat showing the saved finding and proposed fix](docs/checkout/status.png)
 
-Views are read-only. Depending on the agent, you get an interactive panel, a local HTML snapshot or a Markdown summary. Selecting something in a preview leaves your actual task unchanged.
+If the previous chat still owns the task, confirm the project and task before transferring control.
 
-## What stays with the project
+> That's the right task. Please hand it over to this chat so we can continue here.
 
-The agent keeps the project brief, roadmap and checklists in ordinary Markdown files. By default, private progress lives in `.backonthread/` inside each project. Back it up with your work and keep it out of version control. BackOnThread has no sync service. Your agent's normal data handling still applies.
+</details>
 
-[First project](GUIDE.md) · [How the method works](docs/method.md) · [All views](VIEWS.md) · [Agent setup](docs/agents.md) · [Privacy](SECURITY.md) · [Contribute](CONTRIBUTING.md) · [Roadmap](ROADMAP.md) · [Credits](NOTICE.md) · [MIT license](LICENSE)
+<details>
+<summary><strong>3 · After the fix</strong> — “I verified we only charge once now. Let’s get back to checkout.”</summary>
+
+The agent records the result and brings you back to testing order confirmation.
+
+![The saved fix and return to order confirmation](docs/checkout/history.png)
+
+</details>
+
+```text
+Test order confirmation
+  ├─ Investigate the duplicate charge
+  │  Confirm the fix with a retry
+  ↩ Resume the order confirmation test
+```
+
+## Startup token usage
+
+In a synthetic test of the **standalone CLI**, the startup summary grew by **3 estimated tokens** as saved history grew from 28 to 10,000 commits.
+
+| Saved commits | Summary tokens | Median startup |
+| ---: | ---: | ---: |
+| 28 | 64 | 58 ms |
+| 1,000 | 66 | 66 ms |
+| 10,000 | 67 | 61 ms |
+
+<details>
+<summary>How we measured it</summary>
+
+The [benchmark](tests/v1/benchmark.py) repeats the same task data to isolate the effect of history length. The local startup hook retrieves a compact summary for the assigned chat. We timed 15 runs after the first and estimated the summary size with `o200k_base`.
+
+These figures cover only the standalone startup summary. Task wording, hardware, and tokenizers vary. Total chat usage also includes instructions, tools, and conversation. Timings exclude network and model latency.
+
+</details>
+
+## What else can I ask?
+
+| Ask in your own words | What you'll see |
+| --- | --- |
+| “How did we get here?” | The path from the original task to this one. |
+| “What's left before we ship?” | [The checkout checklist](docs/checkout/roadmap.png) and project milestones. |
+| “What changed since yesterday?” | Saved decisions, findings, and completed tasks. |
+| “Which files did we deliver?” | Recorded files and whether they've changed or gone missing. |
+
+[Explore all nine views](VIEWS.md) · [Walk through your first project](GUIDE.md)
+
+## Supported agents
+
+Use the project skill to share work across agents in the same local folder. Codex and Claude Code also offer personal plugins.
+
+<details>
+<summary>Compare installation options</summary>
+
+| Agent | Personal plugin | Project skill | Standalone CLI |
+| --- | :---: | :---: | :---: |
+| Codex | Yes | Yes | Yes |
+| Claude Code | Yes | Yes | Yes |
+| GitHub Copilot | — | Yes | Yes |
+| Google Antigravity | — | Yes | Yes |
+
+For parallel work, the [standalone CLI](INSTALL.md#shared-standalone-workspaces) adds branching, merging, and 18 shortcuts. **It uses a separate SQLite database.** Plugin history doesn't sync to it.
+
+</details>
+
+Menus and inline views vary by client. Copilot and Antigravity recovery tests used simulated sessions.
+
+## What stays local
+
+The plugin saves progress in `.backonthread/` by default. Keep it out of Git and back it up privately. No background service is required. Your agent's own data handling still applies.
+
+[Privacy](SECURITY.md) · [Documentation](docs/method.md) · [Release notes](CHANGELOG.md) · [Contribute](CONTRIBUTING.md) · [MIT license](LICENSE)
