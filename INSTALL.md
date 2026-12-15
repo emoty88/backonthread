@@ -2,23 +2,61 @@
 
 **Upgrading from a monitored installation?** Before replacing the old helper, follow the [upgrade steps](plugins/backonthread/skills/backonthread/references/runtime.md#upgrade-from-an-earlier-version). Existing JSON and SQLite projects keep their format.
 
+## Verify the release before installation
+
+Obtain the full 40-character commit ID for v1.4.1 from an independently trusted release record, such as the approved [release notes](https://github.com/emoty88/backonthread/releases/tag/v1.4.1) or your organization's pin. Set `BACKONTHREAD_COMMIT` to that value. Never derive it from the downloaded checkout, a moving branch or the current tag target. Stop if the trusted ID is unavailable or differs. Review these commands before running them.
+
+Choose a new stable absolute path outside the project under a private directory you own. Set `BACKONTHREAD_DIR` to that path. Keep the checkout in place for a local marketplace. Run this block in one shell, then use that shell for the selected install command. The checkout must remain unmodified until installation completes.
+
+```sh
+check_backonthread_pin() (
+    expected=${BACKONTHREAD_COMMIT:?Missing approved release commit}
+    dir=${BACKONTHREAD_DIR:?Missing checkout path}
+    case "$expected" in *[!0-9a-f]*) exit 1 ;; esac
+    test "${#expected}" -eq 40 || exit 1
+    case "$dir" in /*) ;; *) exit 1 ;; esac
+)
+verify_backonthread() (
+    check_backonthread_pin || exit 1
+    dir=$BACKONTHREAD_DIR
+    test ! -L "$dir" || exit 1
+    test "$(git -C "$dir" rev-parse --show-toplevel)" = "$dir" || exit 1
+    test "$(git -C "$dir" remote get-url origin)" = https://github.com/emoty88/backonthread.git || exit 1
+    test "$(git -C "$dir" rev-parse --verify HEAD)" = "$BACKONTHREAD_COMMIT" || exit 1
+    changes=$(git -C "$dir" status --porcelain --untracked-files=all --ignored) || exit 1
+    test -z "$changes"
+)
+prepare_backonthread() (
+    check_backonthread_pin || exit 1
+    dir=$BACKONTHREAD_DIR
+    umask 077
+    mkdir "$dir" || exit 1
+    git clone --no-checkout --depth 1 --branch v1.4.1 https://github.com/emoty88/backonthread.git "$dir" || exit 1
+    test "$(git -C "$dir" rev-parse --verify HEAD)" = "$BACKONTHREAD_COMMIT" || exit 1
+    git -C "$dir" checkout --quiet --detach "$BACKONTHREAD_COMMIT"
+)
+prepare_backonthread && verify_backonthread
+```
+
+On any failure stop before copying, registering, running or installing anything from the checkout. Use a physical path without symlink aliases. On later installs from the local marketplace, recheck the commit, origin and clean tree. Verify the installed skill against the reviewed source before use. Apply this process again for each update.
+
 ## Install with the Skills CLI
 
-Run `npx skills add emoty88/backonthread` in your project. Select your client and project scope. If an older CLI lists multiple skills, select only `backonthread` with `--skill backonthread`. Skip this step if the plugin is already installed.
+After source verification run `verify_backonthread && npx skills add "$BACKONTHREAD_DIR"` in your project. Select your client and project scope. If an older CLI lists multiple skills, select only `backonthread` with `--skill backonthread`. Skip this step if the plugin is already installed.
 
 Ask “BackOnThread, help me set up this project.” To use the personal plugin instead, ask “BackOnThread, install the personal plugin for this client.” Follow the [scope guide](plugins/backonthread/skills/backonthread/references/install.md). Installing the skill alone does not register a marketplace or initialize project state.
 
 The separate standalone CLI installer still provides its navigator and all 18 shortcuts. Install those together using [shared standalone workspaces](INSTALL.md#shared-standalone-workspaces).
 
-## Install the published v1.4.0 through your agent
+## Install the published v1.4.1 through your agent
 
 Open your project in Codex, Claude Code, Google Antigravity or GitHub Copilot and paste this message.
 
-> Install BackOnThread v1.4.0 from https://github.com/emoty88/backonthread. Read INSTALL.md at tag v1.4.0, guide me through setup, then show me STATUS and ROADMAP.
+> Install BackOnThread v1.4.1 from https://github.com/emoty88/backonthread. Read INSTALL.md at tag v1.4.1, guide me through setup, then show me STATUS and ROADMAP.
 
 Your agent handles installation. You choose the scope and approve the project files. No Python package or wheel is required.
 
-**For the agent** — Use the v1.4.0 Git tag for these steps. If the project already has BackOnThread or Tasktrail state, [reconnect it](docs/agents.md#reconnect-existing-projects) without reinitializing it.
+**For the agent** — Verify the approved release commit before any install or update. If the project already has BackOnThread or Tasktrail state, [reconnect it](docs/agents.md#reconnect-existing-projects) without reinitializing it.
 
 ## 1. Ask where BackOnThread should live
 
@@ -46,11 +84,11 @@ codex plugin marketplace list
 codex plugin list
 ```
 
-For a new installation run these in order, verifying that the catalog resolves to this repository before installing.
+For a new installation use only the verified local checkout. Stop on any error.
 
 ```sh
-codex plugin marketplace add https://github.com/emoty88/backonthread.git --ref v1.4.0
-codex plugin add backonthread@backonthread-plugins
+verify_backonthread && codex plugin marketplace add "$BACKONTHREAD_DIR" &&
+codex plugin add backonthread@backonthread-plugins &&
 codex plugin list
 ```
 
@@ -61,21 +99,17 @@ claude plugin marketplace list
 claude plugin list
 ```
 
-For a new installation run these in order, verifying the origin as above.
+For a new installation use the same verified local checkout. Stop on any error.
 
 ```sh
-claude plugin marketplace add "https://github.com/emoty88/backonthread.git#v1.4.0" --scope user
-claude plugin install backonthread@backonthread-plugins --scope user
+verify_backonthread && claude plugin marketplace add "$BACKONTHREAD_DIR" --scope user &&
+claude plugin install backonthread@backonthread-plugins --scope user &&
 claude plugin list
 ```
 
 ### Project-only skill for all four clients
 
-Clone the release into a fresh temporary directory outside the target project. Replace DIR with the chosen temporary path.
-
-```sh
-git clone --depth 1 --branch v1.4.0 https://github.com/emoty88/backonthread.git DIR
-```
+Run `verify_backonthread` immediately before copying. Stop on failure.
 
 Copy the entire `plugins/backonthread/skills/backonthread/` folder from the reviewed checkout to the appropriate **missing** destination inside the selected project.
 
@@ -90,7 +124,7 @@ Refuse symlinked or conflicting destinations. Keep the references, templates, sc
 
 ## 4. Start using it now
 
-Confirm the personal plugin reports version 1.4.0 or the project skill matches the tagged source. If the version differs, explain the discrepancy before continuing. Locate the installed SKILL.md via the client installation result or the approved project path. Verify that the selected skill can render HELP without writing project data. If the client needs a reload, explain when it will discover the plugin. You can read the installed skill directly to continue setup in this conversation. Distinguish installation on disk from confirmed client discovery.
+Confirm the personal plugin reports version 1.4.1 or the project skill matches the tagged source. If the version differs, explain the discrepancy before continuing. Locate the installed SKILL.md via the client installation result or the approved project path. Verify that the selected skill can render HELP without writing project data. If the client needs a reload, explain when it will discover the plugin. You can read the installed skill directly to continue setup in this conversation. Distinguish installation on disk from confirmed client discovery.
 
 Follow [SKILL.md](plugins/backonthread/skills/backonthread/SKILL.md) and [interactive project setup](plugins/backonthread/skills/backonthread/references/setup.md). Ask the questions in chat, wait for the user's answers, and create only the approved files. End with a real STATUS and ROADMAP from the chosen project. Never replace this step with a list of commands for the user.
 
@@ -104,12 +138,11 @@ For reconnecting or removing BackOnThread, see [agent setup](docs/agents.md).
 
 This optional workflow is for a local checkout shared by clients on the same machine. The plugin instructions above continue to use project-local BackOnThread data. Do not mix stores for the same work. Existing plugin projects should use the plugin to recover their progress. Users of an explicit `collab v1 --database PATH` should keep using that path.
 
-For a **new standalone registry**, clone the tagged source to a stable, private directory. Use Python 3.10 or newer on macOS or Linux. Review the generated links and client hooks before installation.
+For a **new standalone registry**, use the verified checkout in its stable, private directory. Use Python 3.10 or newer on macOS or Linux. Review the generated links and client hooks before installation.
 
 ```sh
-git clone --branch v1.4.0 https://github.com/emoty88/backonthread.git backonthread
-cd backonthread
-./bin/collab install --init GUIDE --client codex --dry-run
+verify_backonthread && cd "$BACKONTHREAD_DIR" &&
+./bin/collab install --init GUIDE --client codex --dry-run &&
 ./bin/collab install --init GUIDE --client codex
 ~/.local/bin/collab doctor --client codex
 ```

@@ -1,5 +1,11 @@
 # BackOnThread roadmap
 
+## Storage, identity and installation checks · v1.4.1
+
+- [x] Enforce private registry and backup permissions.
+- [x] Require explicit identity selection on conflict.
+- [x] Check the approved commit before installation.
+
 ## On-demand recovery · v1.4.0
 
 - [x] Retire the standalone dashboard, monitor, edit tracking and macOS login job.

@@ -7,7 +7,7 @@ BackOnThread saves task history on your computer so you can resume work in anoth
 | Feature | Data and location |
 | --- | --- |
 | Project skill or plugin | By default, `.backonthread/state.json` in your project stores task descriptions, checkpoints, next steps, timestamps, history, hashed ownership identifiers, artifact paths and hashes, and component records. |
-| Optional shared storage | Enrolled projects use `~/.local/state/backonthread/registry.db` or the directory selected by `BACKONTHREAD_HOME`. The database includes absolute project paths. Each enrolled project retains a local locator. |
+| Optional shared storage | Enrolled projects use `~/.local/state/backonthread/registry.db` or the directory selected by `BACKONTHREAD_HOME`. The database includes absolute project paths. The plugin checks the registry directory, database and backup destination for private ownership and POSIX permissions. A backup covers every enrolled project. Each enrolled project retains a local locator. |
 | Separate standalone CLI | This workflow uses its own SQLite registry, normally `.collab/collaboration.db` in the installation checkout. It stores registered project paths, work history and ownership information separately from the plugin. |
 
 A checkpoint contains the text you or your agent choose to save. If that text includes secrets or excerpts from a chat, they become part of the history. Artifact verification reads local files to compute hashes. Keep private state, exports, backups and machine-specific configuration out of shared commits and sync folders. Anyone who can read these files may see their contents.

@@ -741,12 +741,41 @@ def render(mode, s, fmt, fields, reads):
 <title>BackOnThread · {mode}</title><body>{body}</body></html>"""
 
 
+SESSION_SOURCES = {
+    "codex": "CODEX_THREAD_ID",
+    "claude": "CLAUDE_CODE_SESSION_ID",
+    "claude-legacy": "CLAUDE_SESSION_ID",
+    "hook": "BACKONTHREAD_SESSION",
+}
+
+
+def resolve_session(args):
+    if args.session is not None:
+        require(args.session.strip(), "Empty explicit session")
+        return args.session
+    if args.session_source:
+        value = os.getenv(SESSION_SOURCES[args.session_source], "")
+        require(value.strip(), "Selected session source is unavailable")
+        return value
+    # Hooks use the event identity. Setup information has no project identity.
+    if args.command in ("hook", "hook-config", "instructions", "registry") or (
+            args.command == "view" and " ".join(args.mode).upper() == "HELP"):
+        return ""
+    values = {value for key in SESSION_SOURCES.values()
+              if (value := os.getenv(key, "")).strip()}
+    require(len(values) <= 1,
+            "Conflicting session IDs. Select --session-source for the current client or use --session.")
+    return next(iter(values), "")
+
+
 def arguments():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path.cwd())
     parser.add_argument("--stack")
-    parser.add_argument("--session", default=next((os.environ[k] for k in
-        ("BACKONTHREAD_SESSION", "CLAUDE_CODE_SESSION_ID", "CODEX_THREAD_ID", "CLAUDE_SESSION_ID") if os.getenv(k)), ""))
+    identity = parser.add_mutually_exclusive_group()
+    identity.add_argument("--session")
+    identity.add_argument("--session-source", choices=SESSION_SOURCES,
+                          help="Select the current client's session variable explicitly")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("storage").add_argument("mode", choices=("sqlite", "json"))
     commands.add_parser("backup").add_argument("target", type=Path)
@@ -787,6 +816,9 @@ def project_lock(folder, reading):
 
 
 def run(a):
+    a.session = resolve_session(a)
+    if a.command in ("storage", "backup"):
+        require(a.session, "Provide a session for storage changes and backups")
     if a.command == "hook-config":
         return hooks.rules(Path(__file__).resolve(), a.root.resolve(), a.client)
     if a.command in ("registry", "lookup"):

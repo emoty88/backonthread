@@ -16,7 +16,43 @@ Only proceed for an explicit personal installation request or after the user sel
 
 Run the two list commands first. Reuse a matching installation. Skip marketplace registration when the verified source already exists. Stop on a different source, an incompatible version or an ambiguous duplicate. Ask before updating anything. Never delete the original skill, lockfile or project state. A project skill may still take precedence here. Verify the plugin in a separate clean folder and explain any overlap.
 
-For a new registration, use the pinned commands below. After adding the marketplace, list it again and verify the source is https://github.com/emoty88/backonthread.git at v1.4.0. If the client only lists a local marketplace root, check its Git origin and compare HEAD to the pinned tag. Inspect the matching plugin manifest and bundled skill before installing. Stop on any error. Do not bypass client permissions.
+## Verify the release before installation
+
+Obtain the full 40-character commit ID for v1.4.1 from an independently trusted release record, such as the approved [release notes](https://github.com/emoty88/backonthread/releases/tag/v1.4.1) or your organization's pin. Set `BACKONTHREAD_COMMIT` to that value. Never derive it from the downloaded checkout, a moving branch or the current tag target. Stop if the trusted ID is unavailable or differs. Review these commands before running them.
+
+Choose a new stable absolute path outside the project under a private directory you own. Set `BACKONTHREAD_DIR` to that path. Keep the checkout in place for a local marketplace. Run this block in one shell, then use that shell for the selected install command. The checkout must remain unmodified until installation completes.
+
+```sh
+check_backonthread_pin() (
+    expected=${BACKONTHREAD_COMMIT:?Missing approved release commit}
+    dir=${BACKONTHREAD_DIR:?Missing checkout path}
+    case "$expected" in *[!0-9a-f]*) exit 1 ;; esac
+    test "${#expected}" -eq 40 || exit 1
+    case "$dir" in /*) ;; *) exit 1 ;; esac
+)
+verify_backonthread() (
+    check_backonthread_pin || exit 1
+    dir=$BACKONTHREAD_DIR
+    test ! -L "$dir" || exit 1
+    test "$(git -C "$dir" rev-parse --show-toplevel)" = "$dir" || exit 1
+    test "$(git -C "$dir" remote get-url origin)" = https://github.com/emoty88/backonthread.git || exit 1
+    test "$(git -C "$dir" rev-parse --verify HEAD)" = "$BACKONTHREAD_COMMIT" || exit 1
+    changes=$(git -C "$dir" status --porcelain --untracked-files=all --ignored) || exit 1
+    test -z "$changes"
+)
+prepare_backonthread() (
+    check_backonthread_pin || exit 1
+    dir=$BACKONTHREAD_DIR
+    umask 077
+    mkdir "$dir" || exit 1
+    git clone --no-checkout --depth 1 --branch v1.4.1 https://github.com/emoty88/backonthread.git "$dir" || exit 1
+    test "$(git -C "$dir" rev-parse --verify HEAD)" = "$BACKONTHREAD_COMMIT" || exit 1
+    git -C "$dir" checkout --quiet --detach "$BACKONTHREAD_COMMIT"
+)
+prepare_backonthread && verify_backonthread
+```
+
+On any failure stop before copying, registering, running or installing anything from the checkout. Use a physical path without symlink aliases. On later installs from the local marketplace, recheck the commit, origin and clean tree. Verify the installed skill against the reviewed source before use. Apply this process again for each update.
 
 ### Personal plugin for Codex
 
@@ -25,11 +61,11 @@ codex plugin marketplace list
 codex plugin list
 ```
 
-For a new installation run these in order, verifying that the catalog resolves to this repository before installing.
+For a new installation use only the verified local checkout. Stop on any error.
 
 ```sh
-codex plugin marketplace add https://github.com/emoty88/backonthread.git --ref v1.4.0
-codex plugin add backonthread@backonthread-plugins
+verify_backonthread && codex plugin marketplace add "$BACKONTHREAD_DIR" &&
+codex plugin add backonthread@backonthread-plugins &&
 codex plugin list
 ```
 
@@ -40,14 +76,14 @@ claude plugin marketplace list
 claude plugin list
 ```
 
-For a new installation run these in order, verifying the origin as above.
+For a new installation use the same verified local checkout. Stop on any error.
 
 ```sh
-claude plugin marketplace add "https://github.com/emoty88/backonthread.git#v1.4.0" --scope user
-claude plugin install backonthread@backonthread-plugins --scope user
+verify_backonthread && claude plugin marketplace add "$BACKONTHREAD_DIR" --scope user &&
+claude plugin install backonthread@backonthread-plugins --scope user &&
 claude plugin list
 ```
 
 ## Verify and continue
 
-Confirm the plugin is enabled at version 1.4.0 and locate its installed skill through the client. From that copy run `view HELP --format markdown` in a disposable folder. Report any required client reload separately from successful installation. For an installation-only request, stop here. Otherwise return to the selected project and continue [interactive setup](setup.md) once. Reconnect existing projects without initialization. Never enable hooks, services or storage migrations as part of installation.
+Confirm the plugin is enabled at version 1.4.1 and locate its installed skill through the client. From that copy run `view HELP --format markdown` in a disposable folder. Report any required client reload separately from successful installation. For an installation-only request, stop here. Otherwise return to the selected project and continue [interactive setup](setup.md) once. Reconnect existing projects without initialization. Never enable hooks, services or storage migrations as part of installation.

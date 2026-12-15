@@ -25,11 +25,18 @@ For a startup hook, choose a stable, trusted copy of the whole skill. Run `hook-
 | `antigravity` | `.agents/hooks.json` | `backonthread.SessionStart` |
 | `copilot` | `.github/hooks/backonthread.json` at the repository root | `hooks.sessionStart` with `version` set to 1 |
 
-Antigravity and Copilot receive a client-specific session prefix derived from the native ID. Apply that prefix to each helper invocation in this chat only. If a new hook changes the identity of an existing owner, preview first and get explicit approval for any handoff. Keep generated configuration local, especially repository hooks that could run in another checkout.
+Antigravity and Copilot receive a client-specific session prefix derived from the native ID. Apply that prefix in this chat only and place `--session-source hook` before the operation. If a new hook changes the identity of an existing owner, preview first and get explicit approval for any handoff. Keep generated configuration local, especially repository hooks that could run in another checkout.
 
 The output is a proposed JSON fragment containing local absolute paths. Show the user the command, destination and scope. After approval, merge the startup entry into the corresponding file. Preserve other settings and avoid duplicate entries. Keep machine-specific files private. Review the hook in the client. In a new chat, verify that the BackOnThread startup context arrived without running tools. If the client skips it, use `boot` manually.
 
+If multiple different session IDs are present, the helper stops instead of guessing. Place `--session-source codex`, `--session-source claude`, `--session-source claude-legacy` or `--session-source hook` before the operation. A missing selected source fails closed. One available ID works automatically. Without any ID, read-only previews remain available. Use an explicit per-chat `--session ID` if the client has no stable identifier. Never disclose IDs.
+
 ## Shared SQLite registry
+
+Use a local directory owned by the current OS user with no group or other access (normally 0700). The database and SQLite sidecars must be regular, unlinked files owned by the user with private permissions (normally 0600). Backups require an existing private parent directory and a new filename. Storage changes and backups need a session.
+
+If checks fail after an upgrade, stop writers and inspect the storage location, ownership, links, POSIX permissions and any additional ACLs. Preserve the original data. Ask the user before changing permissions. Never reset an existing registry or change permissions recursively. These checks assume trusted parent directories and a private account. They cannot isolate processes running as that same user.
+
 
 Ask before enrollment. Stop other writers, verify the current project and back up its private folder and referenced files. Run `storage sqlite` once per selected project. BackOnThread validates the existing records, commits a project row to the registry, verifies the result and replaces the state file with a small locator. Previous clients cannot read this locator. Use the updated skill in all clients. Confirm `boot` and a keyed `resume` match the original task, revision and next action.
 

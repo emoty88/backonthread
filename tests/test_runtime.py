@@ -19,7 +19,7 @@ class Runtime(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.base = Path(temp.name).resolve()
         self.home = self.base/'home'
-        self.home.mkdir()
+        self.home.mkdir(mode=0o700)
         self.root = self.base/"author's notes"
         self.root.mkdir()
         self.env = dict(os.environ, HOME=str(self.home), BACKONTHREAD_HOME=str(self.home/'data'))

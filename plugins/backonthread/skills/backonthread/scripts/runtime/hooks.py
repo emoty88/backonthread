@@ -52,7 +52,7 @@ def startup_session(client, event):
 def context_output(client, session, text):
     if client in ('antigravity', 'copilot'):
         text = (f'For this chat only, prefix every BackOnThread helper invocation with '
-                f'BACKONTHREAD_SESSION={session}. Never save or share this prefix.\n' + text)
+                f'BACKONTHREAD_SESSION={session} and pass --session-source hook before the operation. Never save or share this prefix.\n' + text)
         if client == 'antigravity':
             return {'injectSteps': [{'systemMessage': {'systemMessage': text}}]}
         return {'additionalContext': text}

@@ -35,11 +35,7 @@ BackOnThread lets you save what you decided and why, follow a side question, the
 
 ## Start with one skill
 
-From your project folder, run the [Skills CLI](https://skills.sh) and choose your agent.
-
-```sh
-npx skills add emoty88/backonthread
-```
+Follow the [verified installation guide](INSTALL.md#verify-the-release-before-installation) to check the release commit, then install the local copy with the Skills CLI.
 
 Ask **“BackOnThread, help me set up this project.”** The skill includes the tracking tools. Codex and Claude Code users can also ask for a personal plugin across projects. [Setup options](INSTALL.md#install-with-the-skills-cli)
 

@@ -1,4 +1,10 @@
-# BackOnThread v1.4.0
+# BackOnThread v1.4.1
+
+The plugin checks ownership and permissions on its shared registry and backup destination. Conflicting chat identities require an explicit session source. The installation guide checks the exact release commit before registering or copying a plugin. Existing projects keep their data format and handoff rules.
+
+Read the [storage requirements](plugins/backonthread/skills/backonthread/references/runtime.md#shared-sqlite-registry) before updating.
+
+## BackOnThread v1.4.0
 
 Startup hooks still identify your chat. Your agent retrieves the saved task separately with `boot`. Ask to check another enrolled project by folder name or ID, or use a known project path. Your current task stays in place.
 

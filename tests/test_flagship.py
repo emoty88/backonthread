@@ -75,8 +75,12 @@ class Flagship(unittest.TestCase):
         for client in ("codex", "claude"):
             manifest = json.loads((PLUGIN / f".{client}-plugin/plugin.json").read_text())
             pin = "v" + manifest["version"]
-            self.assertEqual(guide.count(pin), 3)
-            commands = [line for line in install.splitlines() if line.startswith(client + " plugin ")]
-            self.assertTrue(any(pin in line for line in commands))
+            self.assertIn("--branch " + pin, guide)
+            self.assertIn("--branch " + pin, install)
+            commands = [line for line in install.splitlines()
+                        if line.startswith((client + " plugin ", "verify_backonthread && " + client + " plugin "))]
+            self.assertTrue(any('marketplace add "$BACKONTHREAD_DIR" &&' in line or
+                                'marketplace add "$BACKONTHREAD_DIR" --scope user &&' in line
+                                for line in commands))
             for command in commands:
                 self.assertIn(command, guide)
